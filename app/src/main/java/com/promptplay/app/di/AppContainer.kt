@@ -26,9 +26,12 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import java.io.File
+import com.promptplay.app.data.llm.provider.*
+import com.promptplay.app.data.llm.routing.RoutingStrategy
 
 class AppContainer(private val context: Context) {
-    val httpClient = HttpClient(OkHttp) {
+    val httpEngine = OkHttp.create()
+    val httpClient = HttpClient(httpEngine) {
         install(ContentNegotiation) {
             json(Json {
                 ignoreUnknownKeys = true
@@ -41,14 +44,34 @@ class AppContainer(private val context: Context) {
     
     val providerManager = ProviderManager(
         providers = listOf(
-            GroqProvider(httpClient) { userKeyStore.getKey("GROQ") },
-            GeminiProvider(httpClient) { userKeyStore.getKey("GEMINI") },
-            OpenRouterProvider(httpClient) { userKeyStore.getKey("OPENROUTER") },
-            HuggingFaceProvider(httpClient) { userKeyStore.getKey("HUGGINGFACE") },
-            com.promptplay.app.data.llm.provider.LLM7Provider(httpClient),
-            com.promptplay.app.data.llm.provider.PollinationsTextProvider(httpClient)
+            GroqProvider(httpEngine) { userKeyStore.getKey("Groq") },
+            CerebrasProvider(httpEngine) { userKeyStore.getKey("Cerebras") },
+            NvidiaNimProvider(httpEngine) { userKeyStore.getKey("NVIDIA NIM") },
+            DeepInfraProvider(httpEngine) { userKeyStore.getKey("DeepInfra") },
+            MistralProvider(httpEngine) { userKeyStore.getKey("Mistral") },
+            GitHubModelsProvider(httpEngine) { userKeyStore.getKey("GitHub Models") },
+            CohereProvider(httpEngine) { userKeyStore.getKey("Cohere") },
+            FireworksProvider(httpEngine) { userKeyStore.getKey("Fireworks AI") },
+            TogetherProvider(httpEngine) { userKeyStore.getKey("Together AI") },
+            DatabricksProvider(httpEngine) { userKeyStore.getKey("Databricks") },
+            XAiProvider(httpEngine) { userKeyStore.getKey("xAI") },
+            UpstageProvider(httpEngine) { userKeyStore.getKey("Upstage") },
+            Ai21Provider(httpEngine) { userKeyStore.getKey("AI21") },
+            CloudflareProvider(httpEngine) { userKeyStore.getKey("Cloudflare") },
+            OpenRouterProvider(httpEngine) { userKeyStore.getKey("OpenRouter") },
+            HuggingFaceProvider(httpEngine) { userKeyStore.getKey("HuggingFace") },
+            OllamaCloudProvider(httpEngine) { userKeyStore.getKey("Ollama Cloud") },
+            OpenCodeZenProvider(httpEngine) { userKeyStore.getKey("OpenCode Zen") },
+            AgnesAIProvider(httpEngine) { userKeyStore.getKey("Agnes AI") },
+            RekaProvider(httpEngine) { userKeyStore.getKey("Reka") },
+            GeminiProvider(httpEngine) { userKeyStore.getKey("Google (Gemini)") },
+            OvhAiProvider(httpEngine) { null },
+            KiloGatewayProvider(httpEngine) { null },
+            LLM7Provider(httpEngine),
+            PollinationsTextProvider(httpEngine)
         ),
-        keyStore = userKeyStore
+        keyStore = userKeyStore,
+        strategy = RoutingStrategy.FASTEST
     )
     
     val gamePlanner = GamePlanner(providerManager)

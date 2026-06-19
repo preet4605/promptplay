@@ -12,19 +12,23 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+data class ProviderSetting(
+    val name: String,
+    val key: String,
+    val isVisible: Boolean,
+    val health: ProviderHealth?,
+    val url: String
+)
+
+data class KeylessProviderSetting(
+    val name: String,
+    val enabled: Boolean,
+    val health: ProviderHealth?
+)
+
 data class SettingsUiState(
-    val groqKey: String = "",
-    val geminiKey: String = "",
-    val openRouterKey: String = "",
-    val hfToken: String = "",
-    val usePollinations: Boolean = true,
-    
-    val groqKeyVisible: Boolean = false,
-    val geminiKeyVisible: Boolean = false,
-    val openRouterKeyVisible: Boolean = false,
-    val hfTokenVisible: Boolean = false,
-    
-    val providerHealths: Map<String, ProviderHealth> = emptyMap(),
+    val apiKeyProviders: List<ProviderSetting> = emptyList(),
+    val keylessProviders: List<KeylessProviderSetting> = emptyList(),
     val isTesting: Boolean = false,
     val testResult: String? = null
 )
@@ -34,63 +38,126 @@ class SettingsViewModel(
     private val providerManager: ProviderManager
 ) : ViewModel() {
 
+    private val providerDetails = listOf(
+        "Groq" to "https://console.groq.com/keys",
+        "Cerebras" to "https://cloud.cerebras.ai/",
+        "NVIDIA NIM" to "https://build.nvidia.com/explore/discover",
+        "DeepInfra" to "https://deepinfra.com/dash/api_keys",
+        "Mistral" to "https://console.mistral.ai/api-keys/",
+        "GitHub Models" to "https://github.com/marketplace/models",
+        "Cohere" to "https://dashboard.cohere.com/api-keys",
+        "Fireworks AI" to "https://fireworks.ai/api-keys",
+        "Together AI" to "https://api.together.xyz/settings/api-keys",
+        "Databricks" to "https://docs.databricks.com/en/machine-learning/model-serving/score-foundation-models.html",
+        "xAI" to "https://console.x.ai/",
+        "Upstage" to "https://console.upstage.ai/api-keys",
+        "AI21" to "https://studio.ai21.com/account/api-key",
+        "Cloudflare" to "https://dash.cloudflare.com/profile/api-tokens",
+        "OpenRouter" to "https://openrouter.ai/keys",
+        "HuggingFace" to "https://huggingface.co/settings/tokens",
+        "Ollama Cloud" to "https://ollama.com/",
+        "OpenCode Zen" to "https://opencode.ai/zen/",
+        "Agnes AI" to "https://agnes-ai.com/",
+        "Reka" to "https://chat.reka.ai/api-keys",
+        "Google (Gemini)" to "https://aistudio.google.com/app/apikey"
+    )
+
+    private val keylessProviderNames = listOf(
+        "OVH AI",
+        "Kilo Gateway",
+        "LLM7.io",
+        "Pollinations Text"
+    )
+
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
     init {
-        loadKeys()
-        updateHealth()
+        loadState()
     }
 
-    private fun loadKeys() {
+    private fun loadState() {
+        val healths = providerManager.getAllHealth()
+        val providers = providerDetails.map { (name, url) ->
+            val existing = _uiState.value.apiKeyProviders.find { it.name == name }
+            ProviderSetting(
+                name = name,
+                key = keyStore.getKey(name) ?: "",
+                isVisible = existing?.isVisible ?: false,
+                health = healths[name],
+                url = url
+            )
+        }
+        
+        val keyless = keylessProviderNames.map { name ->
+            val toggleKey = "${name.replace(" ", "")}Toggle"
+            KeylessProviderSetting(
+                name = name,
+                enabled = keyStore.getKey(toggleKey)?.toBoolean() ?: true,
+                health = healths[name]
+            )
+        }
+        
         _uiState.update {
             it.copy(
-                groqKey = keyStore.getKey("Groq") ?: "",
-                geminiKey = keyStore.getKey("Gemini") ?: "",
-                openRouterKey = keyStore.getKey("OpenRouter") ?: "",
-                hfToken = keyStore.getKey("HuggingFace") ?: "",
-                usePollinations = keyStore.getKey("PollinationsToggle")?.toBoolean() ?: true
+                apiKeyProviders = providers,
+                keylessProviders = keyless
             )
         }
     }
 
     private fun updateHealth() {
-        _uiState.update { it.copy(providerHealths = providerManager.getAllHealth()) }
-    }
-
-    fun updateKey(provider: String, key: String) {
-        when (provider) {
-            "Groq" -> _uiState.update { it.copy(groqKey = key) }
-            "Gemini" -> _uiState.update { it.copy(geminiKey = key) }
-            "OpenRouter" -> _uiState.update { it.copy(openRouterKey = key) }
-            "HuggingFace" -> _uiState.update { it.copy(hfToken = key) }
+        val healths = providerManager.getAllHealth()
+        _uiState.update { state ->
+            state.copy(
+                apiKeyProviders = state.apiKeyProviders.map {
+                    it.copy(health = healths[it.name])
+                },
+                keylessProviders = state.keylessProviders.map {
+                    it.copy(health = healths[it.name])
+                }
+            )
         }
-        keyStore.saveKey(provider, key)
     }
 
-    fun togglePollinations(enabled: Boolean) {
-        _uiState.update { it.copy(usePollinations = enabled) }
-        keyStore.saveKey("PollinationsToggle", enabled.toString())
+    fun updateKey(providerName: String, key: String) {
+        keyStore.saveKey(providerName, key)
+        _uiState.update { state ->
+            state.copy(
+                apiKeyProviders = state.apiKeyProviders.map {
+                    if (it.name == providerName) it.copy(key = key) else it
+                }
+            )
+        }
     }
 
-    fun toggleVisibility(provider: String) {
-        _uiState.update {
-            when (provider) {
-                "Groq" -> it.copy(groqKeyVisible = !it.groqKeyVisible)
-                "Gemini" -> it.copy(geminiKeyVisible = !it.geminiKeyVisible)
-                "OpenRouter" -> it.copy(openRouterKeyVisible = !it.openRouterKeyVisible)
-                "HuggingFace" -> it.copy(hfTokenVisible = !it.hfTokenVisible)
-                else -> it
-            }
+    fun toggleKeyless(providerName: String, enabled: Boolean) {
+        val toggleKey = "${providerName.replace(" ", "")}Toggle"
+        keyStore.saveKey(toggleKey, enabled.toString())
+        _uiState.update { state ->
+            state.copy(
+                keylessProviders = state.keylessProviders.map {
+                    if (it.name == providerName) it.copy(enabled = enabled) else it
+                }
+            )
+        }
+    }
+
+    fun toggleVisibility(providerName: String) {
+        _uiState.update { state ->
+            state.copy(
+                apiKeyProviders = state.apiKeyProviders.map {
+                    if (it.name == providerName) it.copy(isVisible = !it.isVisible) else it
+                }
+            )
         }
     }
 
     fun clearKeys() {
-        keyStore.removeKey("Groq")
-        keyStore.removeKey("Gemini")
-        keyStore.removeKey("OpenRouter")
-        keyStore.removeKey("HuggingFace")
-        loadKeys()
+        providerDetails.forEach { (name, _) ->
+            keyStore.removeKey(name)
+        }
+        loadState()
     }
 
     fun testProviders() {

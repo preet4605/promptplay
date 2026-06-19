@@ -20,7 +20,8 @@ data class VariantUiState(
     val selectedVariantId: String? = null,
     val isGenerating: Boolean = false,
     val progress: Float = 0f,
-    val error: String? = null
+    val error: String? = null,
+    val variantImages: Map<String, String> = emptyMap()
 )
 
 class VariantViewModel(
@@ -36,9 +37,12 @@ class VariantViewModel(
             sessionManager.session.collect { session ->
                 val stage = session.stages.getOrNull(session.currentStageIndex)
                 val choice = session.choices.find { it.stageName == stage?.name }
+                val assets = session.generatedAssets[stage?.name] ?: emptyList()
+                val imageMap = assets.associate { it.id to it.localPath }
                 _uiState.value = _uiState.value.copy(
                     stage = stage,
-                    selectedVariantId = choice?.variantId
+                    selectedVariantId = choice?.variantId,
+                    variantImages = imageMap
                 )
             }
         }

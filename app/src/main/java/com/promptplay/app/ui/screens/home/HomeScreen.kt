@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -24,6 +25,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import coil3.compose.SubcomposeAsyncImage
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.promptplay.app.ui.components.PromptPlayCard
 import com.promptplay.app.ui.components.PromptPlayPrimaryButton
@@ -149,8 +154,22 @@ fun ProjectCard(project: ProjectItem) {
         modifier = Modifier.width(200.dp).height(120.dp)
     ) {
         Column {
-            Text(project.title, style = MaterialTheme.typography.titleMedium)
-            Spacer(modifier = Modifier.weight(1f))
+            if (project.thumbnail != null) {
+                val modelUri = if (project.thumbnail.startsWith("file://") || project.thumbnail.startsWith("http")) project.thumbnail else "file://${project.thumbnail}"
+                SubcomposeAsyncImage(
+                    model = modelUri,
+                    contentDescription = project.title,
+                    modifier = Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(8.dp)),
+                    contentScale = ContentScale.Crop,
+                    loading = { ShimmerPlaceholder() },
+                    error = { Box(modifier=Modifier.fillMaxSize(), contentAlignment=Alignment.Center) { Icon(Icons.Default.Refresh, "Error", tint = MaterialTheme.colorScheme.error) } }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+            Text(project.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            if (project.thumbnail == null) {
+                Spacer(modifier = Modifier.weight(1f))
+            }
             Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 Text(project.mode, style = MaterialTheme.typography.labelSmall)
                 Text(project.lastEdited, style = MaterialTheme.typography.labelSmall)
@@ -166,9 +185,53 @@ fun TemplateCard(template: TemplateItem) {
         modifier = Modifier.width(160.dp).height(100.dp)
     ) {
         Column {
-            Text(template.title, style = MaterialTheme.typography.titleSmall)
-            Spacer(modifier = Modifier.weight(1f))
+            if (template.thumbnail != null) {
+                val modelUri = if (template.thumbnail.startsWith("file://") || template.thumbnail.startsWith("http")) template.thumbnail else "file://${template.thumbnail}"
+                SubcomposeAsyncImage(
+                    model = modelUri,
+                    contentDescription = template.title,
+                    modifier = Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(8.dp)),
+                    contentScale = ContentScale.Crop,
+                    loading = { ShimmerPlaceholder() },
+                    error = { Box(modifier=Modifier.fillMaxSize(), contentAlignment=Alignment.Center) { Icon(Icons.Default.Refresh, "Error", tint = MaterialTheme.colorScheme.error) } }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+            Text(template.title, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+            if (template.thumbnail == null) {
+                Spacer(modifier = Modifier.weight(1f))
+            }
             Text(template.genre, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
         }
     }
+}
+
+@Composable
+fun ShimmerPlaceholder() {
+    val transition = rememberInfiniteTransition(label = "shimmer")
+    val translateAnim by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "translate"
+    )
+
+    val brush = Brush.linearGradient(
+        colors = listOf(
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+        ),
+        start = Offset.Zero,
+        end = Offset(x = translateAnim, y = translateAnim)
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(brush)
+    )
 }

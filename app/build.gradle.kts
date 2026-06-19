@@ -84,8 +84,8 @@ dependencies {
     implementation("androidx.security:security-crypto-ktx:1.1.0-alpha06")
     
     // Image Loading
-    implementation("io.coil-kt.coil3:coil-compose:3.0.0-alpha06")
-    implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.0-alpha06")
+    implementation("io.coil-kt.coil3:coil-compose:3.0.4")
+    implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.4")
     
     // Scripting
     implementation("com.squareup.duktape:duktape-android:1.4.0")

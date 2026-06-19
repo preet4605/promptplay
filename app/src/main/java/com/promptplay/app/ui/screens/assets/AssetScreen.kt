@@ -1,6 +1,12 @@
 package com.promptplay.app.ui.screens.assets
 
 import androidx.compose.animation.*
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -26,6 +32,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.promptplay.app.domain.model.AssetType
 import com.promptplay.app.domain.model.GeneratedAsset
 import com.promptplay.app.ui.components.PromptPlayPrimaryButton
+import coil3.compose.SubcomposeAsyncImage
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -163,12 +172,22 @@ fun AssetThumbnailCard(
         )
     ) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            // TODO: Implement image loading from local filesystem (e.g. using Coil)
-            Text(
-                text = "ID:\n${asset.id.take(4)}...",
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodySmall
-            )
+            if (asset.type == AssetType.IMAGE) {
+                val modelUri = if (asset.localPath.startsWith("file://") || asset.localPath.startsWith("http")) asset.localPath else "file://${asset.localPath}"
+                SubcomposeAsyncImage(
+                    model = modelUri,
+                    contentDescription = asset.prompt ?: "Asset Thumbnail",
+                    modifier = Modifier.fillMaxSize(),
+                    loading = { ShimmerPlaceholder() },
+                    error = { Icon(Icons.Default.Refresh, "Error", tint = MaterialTheme.colorScheme.error) }
+                )
+            } else {
+                Text(
+                    text = "ID:\n${asset.id.take(4)}...",
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
         }
     }
 }
@@ -203,7 +222,6 @@ fun AssetPreviewOverlay(
             ) {
                 Text("Asset Preview", style = MaterialTheme.typography.titleLarge)
                 
-                // TODO: Implement high-res asset preview rendering
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -213,7 +231,18 @@ fun AssetPreviewOverlay(
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Type: ${asset.type.name}\nPath: ${asset.localPath}", textAlign = TextAlign.Center)
+                    if (asset.type == AssetType.IMAGE) {
+                        val modelUri = if (asset.localPath.startsWith("file://") || asset.localPath.startsWith("http")) asset.localPath else "file://${asset.localPath}"
+                        SubcomposeAsyncImage(
+                            model = modelUri,
+                            contentDescription = asset.prompt ?: "Asset Preview",
+                            modifier = Modifier.fillMaxSize(),
+                            loading = { ShimmerPlaceholder() },
+                            error = { Icon(Icons.Default.Refresh, "Error", tint = MaterialTheme.colorScheme.error) }
+                        )
+                    } else {
+                        Text("Type: ${asset.type.name}\nPath: ${asset.localPath}", textAlign = TextAlign.Center)
+                    }
                 }
 
                 Row(
@@ -236,4 +265,34 @@ fun AssetPreviewOverlay(
             }
         }
     }
+}
+
+@Composable
+fun ShimmerPlaceholder() {
+    val transition = rememberInfiniteTransition(label = "shimmer")
+    val translateAnim by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "translate"
+    )
+
+    val brush = Brush.linearGradient(
+        colors = listOf(
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+        ),
+        start = Offset.Zero,
+        end = Offset(x = translateAnim, y = translateAnim)
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(brush)
+    )
 }

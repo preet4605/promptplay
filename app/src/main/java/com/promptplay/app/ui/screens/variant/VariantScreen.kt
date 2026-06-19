@@ -53,6 +53,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import coil3.compose.SubcomposeAsyncImage
 import com.promptplay.app.domain.model.Variant
 import com.promptplay.app.ui.components.PromptPlayPrimaryButton
 
@@ -140,6 +141,7 @@ fun VariantScreen(
                             val isSelected = uiState.selectedVariantId == variant.id
                             VariantCard(
                                 variant = variant,
+                                imagePath = uiState.variantImages[variant.id],
                                 isSelected = isSelected,
                                 onClick = { viewModel.selectVariant(variant.id) }
                             )
@@ -202,6 +204,7 @@ fun VariantScreen(
 @Composable
 fun VariantCard(
     variant: Variant,
+    imagePath: String?,
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
@@ -220,10 +223,17 @@ fun VariantCard(
             .border(2.dp, glowColor, RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
     ) {
-        AsyncImage(
-            model = variant.prompt, // Placeholder for localPath
+        val modelUri = imagePath?.let { if (it.startsWith("file://") || it.startsWith("http")) it else "file://$it" }
+        SubcomposeAsyncImage(
+            model = modelUri,
             contentDescription = variant.name,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            loading = { ShimmerCard() },
+            error = {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Icon(androidx.compose.material.icons.Icons.Default.Refresh, "Error", tint = MaterialTheme.colorScheme.error)
+                }
+            }
         )
         // Gradient overlay for text readability
         Box(

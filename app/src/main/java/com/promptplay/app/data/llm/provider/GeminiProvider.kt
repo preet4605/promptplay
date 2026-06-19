@@ -12,6 +12,10 @@ import com.promptplay.app.domain.api.UnknownLlmException
 import com.promptplay.app.domain.model.ChatMessage
 import com.promptplay.app.domain.model.ProviderConfig
 import io.ktor.client.HttpClient
+import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
 import io.ktor.client.call.body
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -20,9 +24,18 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 
 class GeminiProvider(
-    private val httpClient: HttpClient,
+    engine: HttpClientEngine,
     private val apiKeyProvider: () -> String?
 ) : LlmProvider {
+
+    private val httpClient = HttpClient(engine) {
+        install(ContentNegotiation) {
+            json(Json {
+                ignoreUnknownKeys = true
+                isLenient = true
+            })
+        }
+    }
 
     override val config: ProviderConfig = ProviderConfig(
         name = "Gemini",
