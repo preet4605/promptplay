@@ -76,15 +76,23 @@ fun Game2DRenderer(
                 rotate(worldTransform.rotation)
                 scale(worldTransform.scale, worldTransform.scale)
             }) {
-                // TODO: Implement real entity rendering using loaded assets (Fallback to Colored Rects)
                 val w = if (entity.width > 0) entity.width else 50f
                 val h = if (entity.height > 0) entity.height else 50f
                 
-                drawRect(
-                    color = Color.Cyan,
-                    topLeft = androidx.compose.ui.geometry.Offset(-w / 2f, -h / 2f),
-                    size = androidx.compose.ui.geometry.Size(w, h)
-                )
+                val bitmap = entity.assetId?.let { scene.bitmaps[it] }
+                if (bitmap != null) {
+                    drawImage(
+                        image = bitmap,
+                        dstOffset = androidx.compose.ui.unit.IntOffset((-w / 2f).toInt(), (-h / 2f).toInt()),
+                        dstSize = androidx.compose.ui.unit.IntSize(w.toInt(), h.toInt())
+                    )
+                } else {
+                    drawRect(
+                        color = Color.Cyan,
+                        topLeft = androidx.compose.ui.geometry.Offset(-w / 2f, -h / 2f),
+                        size = androidx.compose.ui.geometry.Size(w, h)
+                    )
+                }
             }
         }
     }

@@ -1,7 +1,10 @@
 package com.promptplay.app.runtime.two
 
+import androidx.compose.ui.graphics.ImageBitmap
+
 class Scene2D {
     val entities = mutableListOf<Entity2D>()
+    val bitmaps = mutableMapOf<String, ImageBitmap>()
     var cameraX = 0f
     var cameraY = 0f
     var cameraZoom = 1f
