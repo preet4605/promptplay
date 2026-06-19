@@ -1,0 +1,21 @@
+Repository Rules:
+- Package name: com.promptplay.app
+- Language: Kotlin 2.1.x
+- UI: Jetpack Compose with Material 3 (Compose BOM 2025.06.00+)
+- Architecture: Clean-ish with interfaces, single module for MVP, split later if needed
+- Networking: Ktor Client with OkHttp engine (Ktor 3.x)
+- Serialization: Kotlinx Serialization (Json { ignoreUnknownKeys = true; isLenient = true })
+- Coroutines: Kotlin Coroutines
+- Testing: JUnit + MockK + Turbine for Flows
+- Compose Compiler: Use Kotlin Compose Compiler Gradle Plugin (org.jetbrains.kotlin.plugin.compose)
+- No hardcoded API keys
+- No external backend server
+- No paid services
+- No runtime web fetches for core logic/templates (must be bundled in APK assets)
+- All generated assets cached locally
+- Every feature must handle offline fallback where possible
+- Every code change must include unit tests for business logic
+- Follow the UI spec in docs/UI_SPEC.md (create if not exists)
+- Keep APK size reasonable
+- Use EncryptedSharedPreferences for API keys (AndroidX Security Crypto)
+- Design Standard: 2026 Contemporary UI (Glassmorphism, dynamic gradients, micro-interactions, edge-to-edge)
