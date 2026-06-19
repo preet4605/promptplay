@@ -10,6 +10,11 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import kotlinx.serialization.Serializable
 import com.promptplay.app.ui.screens.home.HomeScreen
 import com.promptplay.app.ui.screens.prompt.PromptScreen
@@ -50,14 +55,20 @@ fun PromptPlayNavigation(
                 viewModel = viewModel
             )
         }
-        composable<PromptRoute> {
+        composable<PromptRoute>(
+            enterTransition = { slideInHorizontally(initialOffsetX = { 1000 }, animationSpec = tween(300)) + fadeIn() },
+            exitTransition = { slideOutHorizontally(targetOffsetX = { -1000 }, animationSpec = tween(300)) + fadeOut() }
+        ) {
             val viewModel: com.promptplay.app.ui.screens.prompt.PromptViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = com.promptplay.app.di.AppViewModelProvider.Factory)
             PromptScreen(
                 onNavigateToPlanning = { sessionId -> navController.navigate(PlanningRoute(sessionId)) },
                 viewModel = viewModel
             )
         }
-        composable<PlanningRoute> { backStackEntry ->
+        composable<PlanningRoute>(
+            enterTransition = { slideInHorizontally(initialOffsetX = { 1000 }, animationSpec = tween(300)) + fadeIn() },
+            exitTransition = { slideOutHorizontally(targetOffsetX = { -1000 }, animationSpec = tween(300)) + fadeOut() }
+        ) { backStackEntry ->
             val route = backStackEntry.toRoute<PlanningRoute>()
             val viewModel: com.promptplay.app.ui.screens.planning.PlanningViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = com.promptplay.app.di.AppViewModelProvider.Factory)
             PlanningScreen(

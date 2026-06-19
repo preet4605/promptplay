@@ -14,6 +14,7 @@ data class PromptUiState(
     val promptText: String = "",
     val selectedMode: String = "Auto",
     val isLoading: Boolean = false,
+    val showError: Boolean = false,
     val suggestedPrompts: List<String> = listOf(
         "A platformer where you play as a ninja cat",
         "A flappy bird clone but underwater",
@@ -29,7 +30,9 @@ class PromptViewModel(
     val uiState: StateFlow<PromptUiState> = _uiState.asStateFlow()
 
     fun onPromptTextChanged(text: String) {
-        _uiState.value = _uiState.value.copy(promptText = text)
+        if (text.length <= 300) {
+            _uiState.value = _uiState.value.copy(promptText = text, showError = false)
+        }
     }
 
     fun onModeSelected(mode: String) {
@@ -37,9 +40,12 @@ class PromptViewModel(
     }
 
     fun onCreateGame(onSuccess: (String) -> Unit) {
-        if (_uiState.value.promptText.isBlank()) return
+        if (_uiState.value.promptText.isBlank()) {
+            _uiState.value = _uiState.value.copy(showError = true)
+            return
+        }
         
-        _uiState.value = _uiState.value.copy(isLoading = true)
+        _uiState.value = _uiState.value.copy(isLoading = true, showError = false)
         
         viewModelScope.launch {
             try {
