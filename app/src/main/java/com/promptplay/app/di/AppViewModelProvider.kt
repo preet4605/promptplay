@@ -45,6 +45,11 @@ object AppViewModelProvider {
                 providerManager = promptPlayApplication().container.providerManager
             )
         }
+        initializer {
+            com.promptplay.app.ui.screens.library.LibraryViewModel(
+                projectRepository = promptPlayApplication().container.projectRepository
+            )
+        }
     }
 }
 

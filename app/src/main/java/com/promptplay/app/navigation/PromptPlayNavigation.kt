@@ -120,10 +120,13 @@ fun PromptPlayNavigation(
             SettingsScreen(viewModel = viewModel)
         }
         composable<LibraryRoute> {
-            // TODO: Implement Library Screen (List of saved games/projects)
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Library Screen Coming Soon")
-            }
+            val viewModel: com.promptplay.app.ui.screens.library.LibraryViewModel = 
+                androidx.lifecycle.viewmodel.compose.viewModel(factory = com.promptplay.app.di.AppViewModelProvider.Factory)
+            com.promptplay.app.ui.screens.library.LibraryScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToPreview = { sid -> navController.navigate(PreviewRoute(sid)) },
+                viewModel = viewModel
+            )
         }
     }
 }
