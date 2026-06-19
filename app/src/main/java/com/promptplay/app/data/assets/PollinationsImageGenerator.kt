@@ -1,0 +1,64 @@
+package com.promptplay.app.data.assets
+
+import com.promptplay.app.domain.api.AssetCache
+import com.promptplay.app.domain.api.ImageGenerator
+import com.promptplay.app.domain.model.AssetType
+import com.promptplay.app.domain.model.GeneratedAsset
+import com.promptplay.app.domain.model.Variant
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.statement.readRawBytes
+import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import java.net.URLEncoder
+import java.util.UUID
+
+class PollinationsImageGenerator(
+    private val httpClient: HttpClient,
+    private val assetCache: AssetCache
+) : ImageGenerator {
+
+    override suspend fun generate(variants: List<Variant>): Result<List<GeneratedAsset>> = coroutineScope {
+        try {
+            val deferredAssets = variants.map { variant ->
+                async {
+                    val result = generateSingle(variant.prompt, variant.seed)
+                    result.getOrThrow()
+                }
+            }
+            Result.success(deferredAssets.awaitAll())
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun generateSingle(prompt: String, seed: Int): Result<GeneratedAsset> {
+        return try {
+            val encodedPrompt = URLEncoder.encode(prompt, "UTF-8")
+            val url = "https://image.pollinations.ai/prompt/$encodedPrompt?width=512&height=512&seed=$seed&nologo=true&model=flux"
+            
+            val response = httpClient.get(url)
+            
+            if (response.status == HttpStatusCode.OK) {
+                val bytes = response.readRawBytes()
+                val key = "img_${UUID.randomUUID()}"
+                val path = assetCache.put(key, bytes, "png")
+                
+                val asset = GeneratedAsset(
+                    id = key,
+                    type = AssetType.IMAGE,
+                    localPath = path,
+                    sourceUrl = url,
+                    prompt = prompt
+                )
+                Result.success(asset)
+            } else {
+                Result.failure(Exception("Failed to download image: ${response.status.value}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+}

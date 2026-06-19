@@ -1,0 +1,384 @@
+-- Merging decision tree log ---
+provider#androidx.core.content.FileProvider
+INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:28:9-36:20
+	android:grantUriPermissions
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:32:13-47
+	android:authorities
+		INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:30:13-64
+	android:exported
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:31:13-37
+	android:name
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:29:13-62
+manifest
+ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:2:1-39:12
+INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:2:1-39:12
+INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:2:1-39:12
+INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:2:1-39:12
+MERGED from [androidx.navigation:navigation-common:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/06aaf85ce761bca878093fdf9f33b692/transformed/navigation-common-2.8.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.navigation:navigation-runtime:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/4176ada38d8cba534569f4bfe3bfe519/transformed/navigation-runtime-2.8.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.navigation:navigation-common-ktx:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/8229b764d155ea67029136ce1e34dcaa/transformed/navigation-common-ktx-2.8.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.navigation:navigation-runtime-ktx:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/5bfe5e4ecc02ee56199bfe3ead2c10cc/transformed/navigation-runtime-ktx-2.8.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.navigation:navigation-compose:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/294e4df0b1b2cb35b9cbd8e7c39e6d29/transformed/navigation-compose-2.8.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.activity:activity:1.9.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/fdd639458c697359ea76ea744cc0260b/transformed/activity-1.9.2/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.activity:activity-ktx:1.9.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/e80e11337409a92922ba7fa923538141/transformed/activity-ktx-1.9.2/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.material3:material3-android:1.3.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/d345d1afde59555eac84d85a61806211/transformed/material3-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.activity:activity-compose:1.9.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/32908af28424b768b7a86fb910f0f06a/transformed/activity-compose-1.9.2/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.animation:animation-core-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/0589fcb6db360a7ede0e577823e518d0/transformed/animation-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.material:material-ripple-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6569ab488eac9d6f61117b81a750eec6/transformed/material-ripple-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.animation:animation-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/96bf12811138beb33e0d53156f9d0cc0/transformed/animation-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/56ee03df1c590b99352e79ec1b18cdb0/transformed/foundation-layout-release/AndroidManifest.xml:2:1-7:12
+MERGED from [io.coil-kt.coil3:coil-compose-android:3.0.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/f52082dcbbff2164ef9edd9413ce9510/transformed/coil-compose-release/AndroidManifest.xml:2:1-7:12
+MERGED from [io.coil-kt.coil3:coil-compose-core-android:3.0.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/b7553111d7acc5e572c4b916d0e174c7/transformed/coil-compose-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.foundation:foundation-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6c7ef3537e698636fcfb76c6ab183cfc/transformed/foundation-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-unit-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/f6616268c3c66d0fce52cb9f5ba6c772/transformed/ui-unit-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-geometry-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6e68f72284745d6b15ed4a5d7ae429ec/transformed/ui-geometry-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-util-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/06e9fd753f21560fdf9f7de177d03e52/transformed/ui-util-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-text-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/81661334687eb7b03490f43348b25ab0/transformed/ui-text-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/26111c30c1f48ba3e98d57b30fe2a7a2/transformed/ui-tooling-preview-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.compose.ui:ui-graphics-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/687dea7b93f46514a28e3c50f64f1347/transformed/ui-graphics-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.8] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6c4481b4b6c5c1ce044bcd049670559e/transformed/material-icons-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [com.google.accompanist:accompanist-drawablepainter:0.34.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/87feceb145146bfed58eaf27a0062a16/transformed/accompanist-drawablepainter-0.34.0/AndroidManifest.xml:17:1-23:12
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/af5afcdc10f122491739e88104158882/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.savedstate:savedstate:1.2.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/551027f91eb00d5e21e97c4a4b6aa1fc/transformed/savedstate-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [io.coil-kt.coil3:coil-android:3.0.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7c385db270e97a9ec22b9d1d080b9d6f/transformed/coil-release/AndroidManifest.xml:2:1-7:12
+MERGED from [io.coil-kt.coil3:coil-network-core-android:3.0.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/4ac6c9db9887f7dfd1bcecd884d79456/transformed/coil-network-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [io.coil-kt.coil3:coil-core-android:3.0.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/fe2af229936f536965415869bb980d6e/transformed/coil-core-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.emoji2:emoji2:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/cadd44e74d167ecbc6cf970346202471/transformed/emoji2-1.4.0/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/c0bc1cb2733146e1dc54b91438a58e64/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/8786693c2e7c90cb5400bba6edee41b5/transformed/lifecycle-livedata-core-2.8.7/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/139b1fdcd6a6cb1460a8e5f597c33e41/transformed/lifecycle-runtime-ktx-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/8842294b1805d19cb8c6b59d4cbc2043/transformed/lifecycle-runtime-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/d47f844180b00139cd53dadb1227e6aa/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7d8bfed6d737c88869450b590413183b/transformed/lifecycle-viewmodel-savedstate-2.8.7/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/13653c13fc7e99378a40a9a5f88e2ef2/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7dd9605b08d3db2f2862c493f42a2310/transformed/lifecycle-viewmodel-ktx-2.8.7/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-compose-android:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/f3d00657c8bd315ca7ad0edf1c9f25d1/transformed/lifecycle-viewmodel-compose-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/062591279a3963132fe9b01940f89c6c/transformed/ui-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.autofill:autofill:1.0.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/86819269db36abc94370adce8dffa0a6/transformed/autofill-1.0.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.graphics:graphics-path:1.0.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/8f6e99a278d4aaa0f8d7f7c2e7b0ebec/transformed/graphics-path-1.0.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.appcompat:appcompat-resources:1.6.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6a1e398c3e62fe810dad275828e7e199/transformed/appcompat-resources-1.6.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7ab5bde6a6ec94863d58ab64b554cbef/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/2a1cb3c895ed4fd5ff974636de4704fa/transformed/vectordrawable-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:17:1-30:12
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/ddb32cf5e9936409827fe164d263981b/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:17:1-23:12
+MERGED from [androidx.core:core-ktx:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/38e3f9da04675da2640f48f74ab9d994/transformed/core-ktx-1.13.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.core:core-splashscreen:1.0.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/b2a92694483d5387f42bb0d2015d91ae/transformed/core-splashscreen-1.0.1/AndroidManifest.xml:17:1-24:12
+MERGED from [com.google.android.filament:filament-utils-android:1.71.6] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/62a98802805cec40c4573c4bdf0ccf01/transformed/filament-utils-android-1.71.6/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/55e195f4c23e26113215779b24f1c1e2/transformed/runtime-saveable-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.runtime:runtime-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/2c4658cde0f21a2ff73dbb85b15f7447/transformed/runtime-release/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.security:security-crypto-ktx:1.1.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6a3509c206d801cf7831aefbd1abcb66/transformed/security-crypto-ktx-1.1.0-alpha06/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/a165e7dd1763e0ef448d3c4a391df23b/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.security:security-crypto:1.1.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/eda2d4974fda90bddda30cf4e1998332/transformed/security-crypto-1.1.0-alpha06/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6d9aa2f47f0a4511128300a21ecb5c29/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:17:1-27:12
+MERGED from [com.squareup.duktape:duktape-android:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/9eaea478ff8941758ac39c6630f7591a/transformed/duktape-android-1.4.0/AndroidManifest.xml:2:1-7:12
+MERGED from [com.google.android.filament:gltfio-android:1.71.6] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/31769e2f8217e823a20da604bae0c890/transformed/gltfio-android-1.71.6/AndroidManifest.xml:17:1-22:12
+MERGED from [com.google.android.filament:filament-android:1.71.6] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/711a39aa88356a1a7c984810dd5813fc/transformed/filament-android-1.71.6/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.interpolator:interpolator:1.0.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb763a489d59a8538b99f807ca59e4b8/transformed/interpolator-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:17:1-55:12
+MERGED from [androidx.startup:startup-runtime:1.1.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7515f2254a375cd7b7860360dc6656a0/transformed/startup-runtime-1.1.1/AndroidManifest.xml:17:1-33:12
+MERGED from [androidx.tracing:tracing:1.0.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/5306c48d9971d86e33d527b8140f122d/transformed/tracing-1.0.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.exifinterface:exifinterface:1.3.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/832d3d4968060ed55c2671696ea066a6/transformed/exifinterface-1.3.7/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/f8d035757f54d0bc9ac0c68895a25360/transformed/core-runtime-2.2.0/AndroidManifest.xml:17:1-22:12
+	package
+		INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml
+	android:versionName
+		INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml
+	xmlns:tools
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:3:5-51
+	android:versionCode
+		INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:2:11-69
+uses-permission#android.permission.INTERNET
+ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:5:5-67
+	android:name
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:5:22-64
+application
+ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:7:5-37:19
+MERGED from [androidx.emoji2:emoji2:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/cadd44e74d167ecbc6cf970346202471/transformed/emoji2-1.4.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.emoji2:emoji2:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/cadd44e74d167ecbc6cf970346202471/transformed/emoji2-1.4.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/c0bc1cb2733146e1dc54b91438a58e64/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/c0bc1cb2733146e1dc54b91438a58e64/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:28:5-89
+MERGED from [androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:28:5-89
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6d9aa2f47f0a4511128300a21ecb5c29/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6d9aa2f47f0a4511128300a21ecb5c29/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7515f2254a375cd7b7860360dc6656a0/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7515f2254a375cd7b7860360dc6656a0/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
+	android:extractNativeLibs
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:16:9-41
+	android:appComponentFactory
+		ADDED from [androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
+	android:supportsRtl
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:13:9-35
+	android:label
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:12:9-41
+	android:fullBackupContent
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:11:9-54
+	tools:targetApi
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:17:9-29
+	android:allowBackup
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:9:9-35
+	android:theme
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:14:9-48
+	android:enableOnBackInvokedCallback
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:15:9-51
+	android:dataExtractionRules
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:10:9-65
+	android:name
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:8:9-46
+activity#com.promptplay.app.MainActivity
+ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:18:9-26:20
+	android:exported
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:20:13-36
+	android:theme
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:21:13-54
+	android:name
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:19:13-41
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:22:13-25:29
+action#android.intent.action.MAIN
+ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:23:17-69
+	android:name
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:23:25-66
+category#android.intent.category.LAUNCHER
+ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:24:17-77
+	android:name
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:24:27-74
+meta-data#android.support.FILE_PROVIDER_PATHS
+ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:33:13-35:53
+	android:resource
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:35:17-50
+	android:name
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:34:17-67
+uses-sdk
+INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml
+INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml
+MERGED from [androidx.navigation:navigation-common:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/06aaf85ce761bca878093fdf9f33b692/transformed/navigation-common-2.8.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.navigation:navigation-common:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/06aaf85ce761bca878093fdf9f33b692/transformed/navigation-common-2.8.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.navigation:navigation-runtime:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/4176ada38d8cba534569f4bfe3bfe519/transformed/navigation-runtime-2.8.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.navigation:navigation-runtime:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/4176ada38d8cba534569f4bfe3bfe519/transformed/navigation-runtime-2.8.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.navigation:navigation-common-ktx:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/8229b764d155ea67029136ce1e34dcaa/transformed/navigation-common-ktx-2.8.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigation:navigation-common-ktx:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/8229b764d155ea67029136ce1e34dcaa/transformed/navigation-common-ktx-2.8.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigation:navigation-runtime-ktx:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/5bfe5e4ecc02ee56199bfe3ead2c10cc/transformed/navigation-runtime-ktx-2.8.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigation:navigation-runtime-ktx:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/5bfe5e4ecc02ee56199bfe3ead2c10cc/transformed/navigation-runtime-ktx-2.8.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigation:navigation-compose:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/294e4df0b1b2cb35b9cbd8e7c39e6d29/transformed/navigation-compose-2.8.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigation:navigation-compose:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/294e4df0b1b2cb35b9cbd8e7c39e6d29/transformed/navigation-compose-2.8.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity:1.9.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/fdd639458c697359ea76ea744cc0260b/transformed/activity-1.9.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.activity:activity:1.9.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/fdd639458c697359ea76ea744cc0260b/transformed/activity-1.9.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.activity:activity-ktx:1.9.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/e80e11337409a92922ba7fa923538141/transformed/activity-ktx-1.9.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-ktx:1.9.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/e80e11337409a92922ba7fa923538141/transformed/activity-ktx-1.9.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material3:material3-android:1.3.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/d345d1afde59555eac84d85a61806211/transformed/material3-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.material3:material3-android:1.3.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/d345d1afde59555eac84d85a61806211/transformed/material3-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.activity:activity-compose:1.9.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/32908af28424b768b7a86fb910f0f06a/transformed/activity-compose-1.9.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-compose:1.9.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/32908af28424b768b7a86fb910f0f06a/transformed/activity-compose-1.9.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-core-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/0589fcb6db360a7ede0e577823e518d0/transformed/animation-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-core-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/0589fcb6db360a7ede0e577823e518d0/transformed/animation-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-ripple-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6569ab488eac9d6f61117b81a750eec6/transformed/material-ripple-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-ripple-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6569ab488eac9d6f61117b81a750eec6/transformed/material-ripple-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/96bf12811138beb33e0d53156f9d0cc0/transformed/animation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/96bf12811138beb33e0d53156f9d0cc0/transformed/animation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/56ee03df1c590b99352e79ec1b18cdb0/transformed/foundation-layout-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/56ee03df1c590b99352e79ec1b18cdb0/transformed/foundation-layout-release/AndroidManifest.xml:5:5-44
+MERGED from [io.coil-kt.coil3:coil-compose-android:3.0.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/f52082dcbbff2164ef9edd9413ce9510/transformed/coil-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [io.coil-kt.coil3:coil-compose-android:3.0.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/f52082dcbbff2164ef9edd9413ce9510/transformed/coil-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [io.coil-kt.coil3:coil-compose-core-android:3.0.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/b7553111d7acc5e572c4b916d0e174c7/transformed/coil-compose-core-release/AndroidManifest.xml:5:5-44
+MERGED from [io.coil-kt.coil3:coil-compose-core-android:3.0.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/b7553111d7acc5e572c4b916d0e174c7/transformed/coil-compose-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6c7ef3537e698636fcfb76c6ab183cfc/transformed/foundation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6c7ef3537e698636fcfb76c6ab183cfc/transformed/foundation-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-unit-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/f6616268c3c66d0fce52cb9f5ba6c772/transformed/ui-unit-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-unit-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/f6616268c3c66d0fce52cb9f5ba6c772/transformed/ui-unit-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-geometry-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6e68f72284745d6b15ed4a5d7ae429ec/transformed/ui-geometry-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-geometry-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6e68f72284745d6b15ed4a5d7ae429ec/transformed/ui-geometry-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-util-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/06e9fd753f21560fdf9f7de177d03e52/transformed/ui-util-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-util-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/06e9fd753f21560fdf9f7de177d03e52/transformed/ui-util-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-text-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/81661334687eb7b03490f43348b25ab0/transformed/ui-text-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-text-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/81661334687eb7b03490f43348b25ab0/transformed/ui-text-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/26111c30c1f48ba3e98d57b30fe2a7a2/transformed/ui-tooling-preview-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/26111c30c1f48ba3e98d57b30fe2a7a2/transformed/ui-tooling-preview-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-graphics-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/687dea7b93f46514a28e3c50f64f1347/transformed/ui-graphics-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-graphics-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/687dea7b93f46514a28e3c50f64f1347/transformed/ui-graphics-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.8] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6c4481b4b6c5c1ce044bcd049670559e/transformed/material-icons-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-icons-core-android:1.7.8] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6c4481b4b6c5c1ce044bcd049670559e/transformed/material-icons-core-release/AndroidManifest.xml:5:5-44
+MERGED from [com.google.accompanist:accompanist-drawablepainter:0.34.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/87feceb145146bfed58eaf27a0062a16/transformed/accompanist-drawablepainter-0.34.0/AndroidManifest.xml:21:5-44
+MERGED from [com.google.accompanist:accompanist-drawablepainter:0.34.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/87feceb145146bfed58eaf27a0062a16/transformed/accompanist-drawablepainter-0.34.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/af5afcdc10f122491739e88104158882/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate-ktx:1.2.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/af5afcdc10f122491739e88104158882/transformed/savedstate-ktx-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate:1.2.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/551027f91eb00d5e21e97c4a4b6aa1fc/transformed/savedstate-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate:1.2.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/551027f91eb00d5e21e97c4a4b6aa1fc/transformed/savedstate-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [io.coil-kt.coil3:coil-android:3.0.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7c385db270e97a9ec22b9d1d080b9d6f/transformed/coil-release/AndroidManifest.xml:5:5-44
+MERGED from [io.coil-kt.coil3:coil-android:3.0.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7c385db270e97a9ec22b9d1d080b9d6f/transformed/coil-release/AndroidManifest.xml:5:5-44
+MERGED from [io.coil-kt.coil3:coil-network-core-android:3.0.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/4ac6c9db9887f7dfd1bcecd884d79456/transformed/coil-network-core-release/AndroidManifest.xml:5:5-44
+MERGED from [io.coil-kt.coil3:coil-network-core-android:3.0.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/4ac6c9db9887f7dfd1bcecd884d79456/transformed/coil-network-core-release/AndroidManifest.xml:5:5-44
+MERGED from [io.coil-kt.coil3:coil-core-android:3.0.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/fe2af229936f536965415869bb980d6e/transformed/coil-core-release/AndroidManifest.xml:5:5-44
+MERGED from [io.coil-kt.coil3:coil-core-android:3.0.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/fe2af229936f536965415869bb980d6e/transformed/coil-core-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.emoji2:emoji2:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/cadd44e74d167ecbc6cf970346202471/transformed/emoji2-1.4.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.emoji2:emoji2:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/cadd44e74d167ecbc6cf970346202471/transformed/emoji2-1.4.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/c0bc1cb2733146e1dc54b91438a58e64/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/c0bc1cb2733146e1dc54b91438a58e64/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/8786693c2e7c90cb5400bba6edee41b5/transformed/lifecycle-livedata-core-2.8.7/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/8786693c2e7c90cb5400bba6edee41b5/transformed/lifecycle-livedata-core-2.8.7/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/139b1fdcd6a6cb1460a8e5f597c33e41/transformed/lifecycle-runtime-ktx-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/139b1fdcd6a6cb1460a8e5f597c33e41/transformed/lifecycle-runtime-ktx-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/8842294b1805d19cb8c6b59d4cbc2043/transformed/lifecycle-runtime-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/8842294b1805d19cb8c6b59d4cbc2043/transformed/lifecycle-runtime-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/d47f844180b00139cd53dadb1227e6aa/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/d47f844180b00139cd53dadb1227e6aa/transformed/lifecycle-runtime-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7d8bfed6d737c88869450b590413183b/transformed/lifecycle-viewmodel-savedstate-2.8.7/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7d8bfed6d737c88869450b590413183b/transformed/lifecycle-viewmodel-savedstate-2.8.7/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/13653c13fc7e99378a40a9a5f88e2ef2/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/13653c13fc7e99378a40a9a5f88e2ef2/transformed/lifecycle-viewmodel-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7dd9605b08d3db2f2862c493f42a2310/transformed/lifecycle-viewmodel-ktx-2.8.7/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7dd9605b08d3db2f2862c493f42a2310/transformed/lifecycle-viewmodel-ktx-2.8.7/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-compose-android:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/f3d00657c8bd315ca7ad0edf1c9f25d1/transformed/lifecycle-viewmodel-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-compose-android:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/f3d00657c8bd315ca7ad0edf1c9f25d1/transformed/lifecycle-viewmodel-compose-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/062591279a3963132fe9b01940f89c6c/transformed/ui-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/062591279a3963132fe9b01940f89c6c/transformed/ui-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.autofill:autofill:1.0.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/86819269db36abc94370adce8dffa0a6/transformed/autofill-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.autofill:autofill:1.0.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/86819269db36abc94370adce8dffa0a6/transformed/autofill-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.graphics:graphics-path:1.0.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/8f6e99a278d4aaa0f8d7f7c2e7b0ebec/transformed/graphics-path-1.0.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.graphics:graphics-path:1.0.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/8f6e99a278d4aaa0f8d7f7c2e7b0ebec/transformed/graphics-path-1.0.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.appcompat:appcompat-resources:1.6.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6a1e398c3e62fe810dad275828e7e199/transformed/appcompat-resources-1.6.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.appcompat:appcompat-resources:1.6.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6a1e398c3e62fe810dad275828e7e199/transformed/appcompat-resources-1.6.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7ab5bde6a6ec94863d58ab64b554cbef/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7ab5bde6a6ec94863d58ab64b554cbef/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/2a1cb3c895ed4fd5ff974636de4704fa/transformed/vectordrawable-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/2a1cb3c895ed4fd5ff974636de4704fa/transformed/vectordrawable-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/ddb32cf5e9936409827fe164d263981b/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:20:5-21:38
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/ddb32cf5e9936409827fe164d263981b/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:20:5-21:38
+MERGED from [androidx.core:core-ktx:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/38e3f9da04675da2640f48f74ab9d994/transformed/core-ktx-1.13.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-ktx:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/38e3f9da04675da2640f48f74ab9d994/transformed/core-ktx-1.13.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-splashscreen:1.0.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/b2a92694483d5387f42bb0d2015d91ae/transformed/core-splashscreen-1.0.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.core:core-splashscreen:1.0.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/b2a92694483d5387f42bb0d2015d91ae/transformed/core-splashscreen-1.0.1/AndroidManifest.xml:20:5-22:41
+MERGED from [com.google.android.filament:filament-utils-android:1.71.6] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/62a98802805cec40c4573c4bdf0ccf01/transformed/filament-utils-android-1.71.6/AndroidManifest.xml:20:5-44
+MERGED from [com.google.android.filament:filament-utils-android:1.71.6] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/62a98802805cec40c4573c4bdf0ccf01/transformed/filament-utils-android-1.71.6/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/55e195f4c23e26113215779b24f1c1e2/transformed/runtime-saveable-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/55e195f4c23e26113215779b24f1c1e2/transformed/runtime-saveable-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/2c4658cde0f21a2ff73dbb85b15f7447/transformed/runtime-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/2c4658cde0f21a2ff73dbb85b15f7447/transformed/runtime-release/AndroidManifest.xml:5:5-44
+MERGED from [androidx.security:security-crypto-ktx:1.1.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6a3509c206d801cf7831aefbd1abcb66/transformed/security-crypto-ktx-1.1.0-alpha06/AndroidManifest.xml:20:5-44
+MERGED from [androidx.security:security-crypto-ktx:1.1.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6a3509c206d801cf7831aefbd1abcb66/transformed/security-crypto-ktx-1.1.0-alpha06/AndroidManifest.xml:20:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/a165e7dd1763e0ef448d3c4a391df23b/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/a165e7dd1763e0ef448d3c4a391df23b/transformed/annotation-experimental-1.4.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.security:security-crypto:1.1.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/eda2d4974fda90bddda30cf4e1998332/transformed/security-crypto-1.1.0-alpha06/AndroidManifest.xml:20:5-44
+MERGED from [androidx.security:security-crypto:1.1.0-alpha06] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/eda2d4974fda90bddda30cf4e1998332/transformed/security-crypto-1.1.0-alpha06/AndroidManifest.xml:20:5-44
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6d9aa2f47f0a4511128300a21ecb5c29/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6d9aa2f47f0a4511128300a21ecb5c29/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [com.squareup.duktape:duktape-android:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/9eaea478ff8941758ac39c6630f7591a/transformed/duktape-android-1.4.0/AndroidManifest.xml:5:5-44
+MERGED from [com.squareup.duktape:duktape-android:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/9eaea478ff8941758ac39c6630f7591a/transformed/duktape-android-1.4.0/AndroidManifest.xml:5:5-44
+MERGED from [com.google.android.filament:gltfio-android:1.71.6] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/31769e2f8217e823a20da604bae0c890/transformed/gltfio-android-1.71.6/AndroidManifest.xml:20:5-44
+MERGED from [com.google.android.filament:gltfio-android:1.71.6] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/31769e2f8217e823a20da604bae0c890/transformed/gltfio-android-1.71.6/AndroidManifest.xml:20:5-44
+MERGED from [com.google.android.filament:filament-android:1.71.6] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/711a39aa88356a1a7c984810dd5813fc/transformed/filament-android-1.71.6/AndroidManifest.xml:5:5-44
+MERGED from [com.google.android.filament:filament-android:1.71.6] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/711a39aa88356a1a7c984810dd5813fc/transformed/filament-android-1.71.6/AndroidManifest.xml:5:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb763a489d59a8538b99f807ca59e4b8/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb763a489d59a8538b99f807ca59e4b8/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.startup:startup-runtime:1.1.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7515f2254a375cd7b7860360dc6656a0/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.startup:startup-runtime:1.1.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7515f2254a375cd7b7860360dc6656a0/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.tracing:tracing:1.0.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/5306c48d9971d86e33d527b8140f122d/transformed/tracing-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.tracing:tracing:1.0.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/5306c48d9971d86e33d527b8140f122d/transformed/tracing-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.exifinterface:exifinterface:1.3.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/832d3d4968060ed55c2671696ea066a6/transformed/exifinterface-1.3.7/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.exifinterface:exifinterface:1.3.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/832d3d4968060ed55c2671696ea066a6/transformed/exifinterface-1.3.7/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/f8d035757f54d0bc9ac0c68895a25360/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/f8d035757f54d0bc9ac0c68895a25360/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+	android:targetSdkVersion
+		INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml
+provider#androidx.startup.InitializationProvider
+ADDED from [androidx.emoji2:emoji2:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/cadd44e74d167ecbc6cf970346202471/transformed/emoji2-1.4.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/c0bc1cb2733146e1dc54b91438a58e64/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/c0bc1cb2733146e1dc54b91438a58e64/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.startup:startup-runtime:1.1.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7515f2254a375cd7b7860360dc6656a0/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
+MERGED from [androidx.startup:startup-runtime:1.1.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7515f2254a375cd7b7860360dc6656a0/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
+	tools:node
+		ADDED from [androidx.emoji2:emoji2:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/cadd44e74d167ecbc6cf970346202471/transformed/emoji2-1.4.0/AndroidManifest.xml:28:13-31
+	android:authorities
+		ADDED from [androidx.emoji2:emoji2:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/cadd44e74d167ecbc6cf970346202471/transformed/emoji2-1.4.0/AndroidManifest.xml:26:13-68
+	android:exported
+		ADDED from [androidx.emoji2:emoji2:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/cadd44e74d167ecbc6cf970346202471/transformed/emoji2-1.4.0/AndroidManifest.xml:27:13-37
+	android:name
+		ADDED from [androidx.emoji2:emoji2:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/cadd44e74d167ecbc6cf970346202471/transformed/emoji2-1.4.0/AndroidManifest.xml:25:13-67
+meta-data#androidx.emoji2.text.EmojiCompatInitializer
+ADDED from [androidx.emoji2:emoji2:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/cadd44e74d167ecbc6cf970346202471/transformed/emoji2-1.4.0/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.emoji2:emoji2:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/cadd44e74d167ecbc6cf970346202471/transformed/emoji2-1.4.0/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.emoji2:emoji2:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/cadd44e74d167ecbc6cf970346202471/transformed/emoji2-1.4.0/AndroidManifest.xml:30:17-75
+meta-data#androidx.lifecycle.ProcessLifecycleInitializer
+ADDED from [androidx.lifecycle:lifecycle-process:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/c0bc1cb2733146e1dc54b91438a58e64/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.lifecycle:lifecycle-process:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/c0bc1cb2733146e1dc54b91438a58e64/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.lifecycle:lifecycle-process:2.8.7] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/c0bc1cb2733146e1dc54b91438a58e64/transformed/lifecycle-process-2.8.7/AndroidManifest.xml:30:17-78
+permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
+permission#com.promptplay.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
+uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
+uses-permission#com.promptplay.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
+meta-data#androidx.profileinstaller.ProfileInstallerInitializer
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
+receiver#androidx.profileinstaller.ProfileInstallReceiver
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
+	android:enabled
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
+	android:exported
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
+	android:permission
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
+	android:directBootAware
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
+intent-filter#action:name:androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
+action#androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
+intent-filter#action:name:androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
+action#androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
+intent-filter#action:name:androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
+action#androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
+intent-filter#action:name:androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
+action#androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/bb1807755561804b0651cc0f79102ad0/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92

@@ -1,0 +1,1 @@
+A detailed description of features, offline capabilities, and supported providers.

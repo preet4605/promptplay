@@ -1,0 +1,22 @@
+[
+  {
+    "id": "groq",
+    "name": "Groq",
+    "models": ["llama-3.3-70b-versatile"]
+  },
+  {
+    "id": "gemini",
+    "name": "Gemini",
+    "models": ["gemini-2.5-flash"]
+  },
+  {
+    "id": "openrouter",
+    "name": "OpenRouter",
+    "models": []
+  },
+  {
+    "id": "huggingface",
+    "name": "HuggingFace",
+    "models": []
+  }
+]

@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.promptplay.app-mergeDebugResources-56:/values-v31/values-v31.xml",
+            "map": [
+                {
+                    "source": "/data/data/com.termux/files/home/.gradle/caches/8.11/transforms/b2a92694483d5387f42bb0d2015d91ae/transformed/core-splashscreen-1.0.1/res/values-v31/values-v31.xml",
+                    "from": {
+                        "startLines": "2,9",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,473",
+                        "endLines": "8,13",
+                        "endColumns": "12,12",
+                        "endOffsets": "468,697"
+                    }
+                }
+            ]
+        }
+    ]
+}

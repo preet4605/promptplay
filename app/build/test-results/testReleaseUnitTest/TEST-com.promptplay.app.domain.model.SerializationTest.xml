@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.promptplay.app.domain.model.SerializationTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-06-19T12:41:36" hostname="localhost" time="0.033">
+  <properties/>
+  <testcase name="testGameDesignSessionSerialization" classname="com.promptplay.app.domain.model.SerializationTest" time="0.025"/>
+  <testcase name="testChatMessageSerialization" classname="com.promptplay.app.domain.model.SerializationTest" time="0.0"/>
+  <testcase name="testChoiceDtoSerialization" classname="com.promptplay.app.domain.model.SerializationTest" time="0.001"/>
+  <testcase name="testChoiceSerialization" classname="com.promptplay.app.domain.model.SerializationTest" time="0.0"/>
+  <testcase name="testVariantSerialization" classname="com.promptplay.app.domain.model.SerializationTest" time="0.0"/>
+  <testcase name="testGamePlanSerialization" classname="com.promptplay.app.domain.model.SerializationTest" time="0.0"/>
+  <testcase name="testGameManifestSerialization" classname="com.promptplay.app.domain.model.SerializationTest" time="0.002"/>
+  <testcase name="testChatResponseSerialization" classname="com.promptplay.app.domain.model.SerializationTest" time="0.001"/>
+  <testcase name="testGameInfoSerialization" classname="com.promptplay.app.domain.model.SerializationTest" time="0.0"/>
+  <testcase name="testDesignStageSerialization" classname="com.promptplay.app.domain.model.SerializationTest" time="0.0"/>
+  <testcase name="testChatRequestSerialization" classname="com.promptplay.app.domain.model.SerializationTest" time="0.001"/>
+  <testcase name="testGeneratedAssetSerialization" classname="com.promptplay.app.domain.model.SerializationTest" time="0.0"/>
+  <testcase name="testAssetRefSerialization" classname="com.promptplay.app.domain.model.SerializationTest" time="0.001"/>
+  <testcase name="testProviderConfigSerialization" classname="com.promptplay.app.domain.model.SerializationTest" time="0.0"/>
+  <testcase name="testEntityDataSerialization" classname="com.promptplay.app.domain.model.SerializationTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.promptplay.app.data.assets.PollinationsImageGeneratorTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-06-19T12:41:35" hostname="localhost" time="0.035">
+  <properties/>
+  <testcase name="generate downloads multiple variants in parallel" classname="com.promptplay.app.data.assets.PollinationsImageGeneratorTest" time="0.018"/>
+  <testcase name="generateSingle returns cached path on success" classname="com.promptplay.app.data.assets.PollinationsImageGeneratorTest" time="0.008"/>
+  <testcase name="generateSingle returns failure on error" classname="com.promptplay.app.data.assets.PollinationsImageGeneratorTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

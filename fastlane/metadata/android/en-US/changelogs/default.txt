@@ -1,0 +1,1 @@
+Release notes for the initial launch, referencing the June 2026 UI/UX overhaul, new providers, and features.

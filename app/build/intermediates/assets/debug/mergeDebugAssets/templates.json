@@ -1,0 +1,14 @@
+[
+  {
+    "id": "1",
+    "title": "Welcome to PromptPlay",
+    "description": "An introductory template describing the features of PromptPlay.",
+    "content": "Welcome to PromptPlay! Start exploring the power of LLMs on your device."
+  },
+  {
+    "id": "2",
+    "title": "Debug Template",
+    "description": "A template specifically for debugging the UI when offline.",
+    "content": "This is a debug offline template."
+  }
+]

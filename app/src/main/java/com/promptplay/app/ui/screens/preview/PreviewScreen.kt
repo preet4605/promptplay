@@ -1,0 +1,138 @@
+package com.promptplay.app.ui.screens.preview
+
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.promptplay.app.ui.components.glassmorphism
+import kotlin.math.roundToInt
+
+@Composable
+fun PreviewScreen(
+    sessionId: String,
+    onNavigateBack: () -> Unit,
+    onNavigateToEditor: (String) -> Unit = {},
+    onNavigateToAssets: (String) -> Unit = {},
+    onNavigateToExport: (String) -> Unit = {},
+    modifier: Modifier = Modifier,
+    viewModel: PreviewViewModel = viewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    Box(modifier = modifier.fillMaxSize().background(Color.DarkGray)) {
+        val dummyScene = remember { com.promptplay.app.runtime.two.Scene2D() }
+        com.promptplay.app.runtime.two.Game2DRenderer(
+            scene = dummyScene,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        // 3. Stats overlay
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(16.dp)
+                .background(Color.Black.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
+                .padding(8.dp)
+        ) {
+            Text("FPS: ${uiState.fps}", color = Color.Green, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.labelSmall)
+            Text("ENTITIES: ${uiState.entityCount}", color = Color.White, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.labelSmall)
+        }
+        
+        // Back Button
+        IconButton(
+            onClick = onNavigateBack,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(16.dp)
+                .background(Color.Black.copy(alpha = 0.3f), RoundedCornerShape(24.dp))
+        ) {
+            Icon(Icons.Default.Close, "Close", tint = Color.White)
+        }
+
+        // 2 & 4. Bottom Tools Panel with Glassmorphism
+        ToolsPanel(
+            uiState = uiState,
+            viewModel = viewModel,
+            sessionId = sessionId,
+            onNavigateToEditor = onNavigateToEditor,
+            onNavigateToAssets = onNavigateToAssets,
+            onNavigateToExport = onNavigateToExport,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
+    }
+}
+
+@Composable
+fun ToolsPanel(
+    uiState: PreviewUiState,
+    viewModel: PreviewViewModel,
+    sessionId: String,
+    onNavigateToEditor: (String) -> Unit,
+    onNavigateToAssets: (String) -> Unit,
+    onNavigateToExport: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+            .glassmorphism(
+                shape = RoundedCornerShape(24.dp),
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f),
+                borderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+            )
+            .padding(16.dp)
+    ) {
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = { viewModel.togglePlayPause() }) {
+                    Icon(
+                        if (uiState.isPlaying) Icons.Default.Warning else Icons.Default.PlayArrow,
+                        contentDescription = "Play/Pause",
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                
+                IconButton(onClick = { viewModel.restart() }) {
+                    Icon(Icons.Default.Refresh, contentDescription = "Restart", tint = MaterialTheme.colorScheme.onSurface)
+                }
+                
+                IconButton(onClick = { onNavigateToEditor(sessionId) }) {
+                    Icon(Icons.Default.Edit, contentDescription = "Code", tint = MaterialTheme.colorScheme.onSurface)
+                }
+                
+                IconButton(onClick = { onNavigateToAssets(sessionId) }) {
+                    Icon(Icons.Default.ShoppingCart, contentDescription = "Assets", tint = MaterialTheme.colorScheme.onSurface)
+                }
+                
+                IconButton(onClick = { viewModel.toggleDebugMode() }) {
+                    Icon(Icons.Default.Build, contentDescription = "Debug", tint = if (uiState.isDebugMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                }
+                
+                IconButton(onClick = { onNavigateToExport(sessionId) }) {
+                    Icon(Icons.Default.Share, contentDescription = "Export", tint = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+        }
+    }
+}

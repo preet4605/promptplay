@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.promptplay.app.data.assets.HuggingFaceImageGeneratorTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-06-19T12:41:34" hostname="localhost" time="0.946">
+  <properties/>
+  <testcase name="generateSingle returns asset on success" classname="com.promptplay.app.data.assets.HuggingFaceImageGeneratorTest" time="0.858"/>
+  <testcase name="generateSingle uses fallback after 503 retries exhausted" classname="com.promptplay.app.data.assets.HuggingFaceImageGeneratorTest" time="0.078"/>
+  <testcase name="generateSingle uses fallback if token is missing" classname="com.promptplay.app.data.assets.HuggingFaceImageGeneratorTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
