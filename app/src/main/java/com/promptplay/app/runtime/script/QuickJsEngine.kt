@@ -11,7 +11,7 @@ interface GameApiBindings {
     fun setPosition(entityId: String, x: Float, y: Float)
     fun setRotation(entityId: String, angle: Float)
     fun setScale(entityId: String, scale: Float)
-    fun spawn(templateId: String, x: Float, y: Float)
+    fun spawn(templateId: String, x: Float, y: Float, width: Float, height: Float, assetId: String?): String
     fun destroy(entityId: String)
     fun isTouchPressed(): Boolean
     fun isButtonPressed(name: String): Boolean
@@ -49,7 +49,7 @@ class QuickJsEngine(
             function setPosition(entity, x, y) { if(entity) GameApi.setPosition(entity, x, y); }
             function setRotation(entity, angle) { if(entity) GameApi.setRotation(entity, angle); }
             function setScale(entity, scale) { if(entity) GameApi.setScale(entity, scale); }
-            function spawn(templateId, x, y) { GameApi.spawn(templateId, x, y); }
+            function spawn(templateId, x, y, width, height, assetId) { return GameApi.spawn(templateId, x, y, width !== undefined ? width : -1.0, height !== undefined ? height : -1.0, assetId || null) || null; }
             function destroy(entity) { if(entity) GameApi.destroy(entity); }
             function isTouchPressed() { return GameApi.isTouchPressed(); }
             function isButtonPressed(name) { return GameApi.isButtonPressed(name); }
@@ -130,8 +130,21 @@ class QuickJsEngine(
         ent.transform.scale = scale
     }
 
-    override fun spawn(templateId: String, x: Float, y: Float) {
-        // TODO: Implement entity spawning using the template system
+    override fun spawn(templateId: String, x: Float, y: Float, width: Float, height: Float, assetId: String?): String {
+        val newId = java.util.UUID.randomUUID().toString()
+        val w = if (width >= 0) width else 50f
+        val h = if (height >= 0) height else 50f
+        
+        val newEntity = com.promptplay.app.runtime.two.Entity2D(
+            id = newId,
+            type = templateId,
+            transform = com.promptplay.app.runtime.two.Transform2D(x = x, y = y),
+            width = w,
+            height = h,
+            assetId = assetId
+        )
+        scene.addEntity(newEntity)
+        return newId
     }
 
     override fun destroy(entityId: String) {
