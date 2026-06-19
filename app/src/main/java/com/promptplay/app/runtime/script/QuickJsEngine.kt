@@ -30,7 +30,8 @@ interface GameApiBindings {
 class QuickJsEngine(
     private val scene: Scene2D,
     private val gameInput: com.promptplay.app.runtime.input.GameInput,
-    private val scene3D: com.promptplay.app.runtime.three.Scene3D? = null
+    private val scene3D: com.promptplay.app.runtime.three.Scene3D? = null,
+    private val soundPlayer: com.promptplay.app.runtime.audio.SoundPlayer? = null
 ) : GameApiBindings {
     
     private var duktape: Duktape? = null
@@ -100,6 +101,7 @@ class QuickJsEngine(
     fun stop() {
         duktape?.close()
         duktape = null
+        soundPlayer?.release()
     }
 
     // --- GameApiBindings Implementation ---
@@ -160,7 +162,7 @@ class QuickJsEngine(
     }
 
     override fun playSound(name: String) {
-        // TODO: Implement sound playback integration
+        soundPlayer?.playSound(name) ?: logError("SoundPlayer not available for: $name")
     }
 
     override fun spawnParticles(x: Float, y: Float, colorHex: String, count: Int) {
