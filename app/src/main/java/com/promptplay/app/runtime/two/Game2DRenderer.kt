@@ -14,22 +14,27 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.withTransform
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
 @Composable
 fun Game2DRenderer(
     scene: Scene2D,
     modifier: Modifier = Modifier,
+    isPaused: Boolean = false,
+    onFpsUpdated: (Int) -> Unit = {},
+    onEntityCountUpdated: (Int) -> Unit = {},
     onUpdate: (Float) -> Unit = {}
 ) {
     var fps by remember { mutableIntStateOf(0) }
     var frameCount by remember { mutableIntStateOf(0) }
     var lastFpsTime by remember { mutableStateOf(System.nanoTime()) }
+    var targetFps by remember { mutableIntStateOf(60) }
 
     // State object to force recomposition for the canvas
     var tick by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(scene) {
+    LaunchedEffect(scene, isPaused) {
         var lastFrameTime = System.nanoTime()
         while (isActive) {
             withFrameNanos { frameTime ->
@@ -43,13 +48,26 @@ fun Game2DRenderer(
                     fps = frameCount
                     frameCount = 0
                     lastFpsTime = frameTime
+                    onFpsUpdated(fps)
+                    onEntityCountUpdated(scene.entities.size)
+                    
+                    if (fps < 45 && targetFps == 60) {
+                        targetFps = 30
+                    } else if (fps >= 55 && targetFps == 30) {
+                        targetFps = 60
+                    }
                 }
 
                 // Call update callback
-                onUpdate(dtSeconds)
+                if (!isPaused) {
+                    onUpdate(dtSeconds)
+                }
 
                 // Trigger recomposition
                 tick++
+            }
+            if (targetFps < 60) {
+                delay(1000L / targetFps)
             }
         }
     }

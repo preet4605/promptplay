@@ -1,9 +1,14 @@
 package com.promptplay.app.ui.screens.preview
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
+import android.app.Activity
+import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -12,17 +17,21 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.promptplay.app.ui.components.glassmorphism
-import kotlin.math.roundToInt
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PreviewScreen(
     sessionId: String,
@@ -34,47 +43,145 @@ fun PreviewScreen(
     viewModel: PreviewViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+    val view = LocalView.current
 
-    Box(modifier = modifier.fillMaxSize().background(Color.DarkGray)) {
-        val dummyScene = remember { com.promptplay.app.runtime.two.Scene2D() }
-        com.promptplay.app.runtime.two.Game2DRenderer(
-            scene = dummyScene,
-            modifier = Modifier.fillMaxSize()
-        )
-
-        // 3. Stats overlay
-        Column(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(16.dp)
-                .background(Color.Black.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
-                .padding(8.dp)
-        ) {
-            Text("FPS: ${uiState.fps}", color = Color.Green, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.labelSmall)
-            Text("ENTITIES: ${uiState.entityCount}", color = Color.White, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.labelSmall)
+    // Error Toast
+    LaunchedEffect(uiState.lastError) {
+        uiState.lastError?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            viewModel.clearError()
         }
-        
-        // Back Button
-        IconButton(
-            onClick = onNavigateBack,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(16.dp)
-                .background(Color.Black.copy(alpha = 0.3f), RoundedCornerShape(24.dp))
-        ) {
-            Icon(Icons.Default.Close, "Close", tint = Color.White)
-        }
+    }
 
-        // 2 & 4. Bottom Tools Panel with Glassmorphism
-        ToolsPanel(
-            uiState = uiState,
-            viewModel = viewModel,
-            sessionId = sessionId,
-            onNavigateToEditor = onNavigateToEditor,
-            onNavigateToAssets = onNavigateToAssets,
-            onNavigateToExport = onNavigateToExport,
-            modifier = Modifier.align(Alignment.BottomCenter)
+    // Fullscreen Toggle
+    LaunchedEffect(uiState.isFullscreen) {
+        val window = (view.context as? Activity)?.window
+        if (window != null) {
+            val insetsController = WindowCompat.getInsetsController(window, view)
+            if (uiState.isFullscreen) {
+                insetsController.hide(WindowInsetsCompat.Type.systemBars())
+                insetsController.systemBarsBehavior =
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            } else {
+                insetsController.show(WindowInsetsCompat.Type.systemBars())
+            }
+        }
+    }
+
+    val scaffoldState = rememberBottomSheetScaffoldState(
+        bottomSheetState = rememberStandardBottomSheetState(
+            initialValue = SheetValue.PartiallyExpanded,
+            skipHiddenState = true
         )
+    )
+
+    BottomSheetScaffold(
+        scaffoldState = scaffoldState,
+        sheetContent = {
+            ToolsPanel(
+                uiState = uiState,
+                viewModel = viewModel,
+                sessionId = sessionId,
+                onNavigateToEditor = onNavigateToEditor,
+                onNavigateToAssets = onNavigateToAssets,
+                onNavigateToExport = onNavigateToExport,
+                modifier = Modifier
+            )
+        },
+        sheetContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+        sheetPeekHeight = 80.dp,
+        modifier = modifier.fillMaxSize()
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier
+                .padding(paddingValues)
+                .fillMaxSize()
+                .background(Color.DarkGray)
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onDoubleTap = { viewModel.togglePlayPause() }
+                    )
+                }
+                .pointerInput(Unit) {
+                    var dragFired = false
+                    detectHorizontalDragGestures(
+                        onDragStart = { dragFired = false },
+                        onHorizontalDrag = { change, dragAmount ->
+                            if (!dragFired) {
+                                val threshold = 200f
+                                if (dragAmount > threshold) {
+                                    onNavigateToAssets(sessionId)
+                                    dragFired = true
+                                } else if (dragAmount < -threshold) {
+                                    onNavigateToEditor(sessionId)
+                                    dragFired = true
+                                }
+                            }
+                        }
+                    )
+                }
+        ) {
+            val dummyScene = remember { com.promptplay.app.runtime.two.Scene2D() }
+
+            val blurRadius by animateDpAsState(targetValue = if (!uiState.isPlaying) 16.dp else 0.dp)
+            val restartAlpha by animateFloatAsState(
+                targetValue = if (uiState.restartTrigger % 2 == 0) 1f else 0.99f,
+                animationSpec = tween(50)
+            )
+
+            com.promptplay.app.runtime.two.Game2DRenderer(
+                scene = dummyScene,
+                isPaused = !uiState.isPlaying,
+                onFpsUpdated = { fps -> viewModel.updateStats(fps, uiState.entityCount) },
+                onEntityCountUpdated = { count -> viewModel.updateStats(uiState.fps, count) },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .blur(blurRadius)
+                    .alpha(if (restartAlpha < 1f) 0.5f else 1f)
+            )
+
+            // Countdown Overlay
+            if (uiState.countdown >= 0) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AnimatedContent(targetState = uiState.countdown) { count ->
+                        Text(
+                            text = if (count == 0) "Go!" else count.toString(),
+                            style = MaterialTheme.typography.displayLarge,
+                            color = Color.White
+                        )
+                    }
+                }
+            }
+
+            // Stats overlay
+            if (uiState.isDebugMode) {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(16.dp)
+                        .background(Color.Black.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
+                        .padding(8.dp)
+                ) {
+                    Text("FPS: ${uiState.fps}", color = Color.Green, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+                    Text("ENTITIES: ${uiState.entityCount}", color = Color.White, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+
+            // Back Button
+            IconButton(
+                onClick = onNavigateBack,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(16.dp)
+                    .background(Color.Black.copy(alpha = 0.3f), RoundedCornerShape(24.dp))
+            ) {
+                Icon(Icons.Default.Close, "Close", tint = Color.White)
+            }
+        }
     }
 }
 
@@ -112,23 +219,31 @@ fun ToolsPanel(
                         tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
-                
+
                 IconButton(onClick = { viewModel.restart() }) {
                     Icon(Icons.Default.Refresh, contentDescription = "Restart", tint = MaterialTheme.colorScheme.onSurface)
                 }
-                
+
+                IconButton(onClick = { viewModel.toggleFullscreen() }) {
+                    Icon(
+                        if (uiState.isFullscreen) Icons.Default.Close else Icons.Default.Add,
+                        contentDescription = "Fullscreen", 
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
                 IconButton(onClick = { onNavigateToEditor(sessionId) }) {
                     Icon(Icons.Default.Edit, contentDescription = "Code", tint = MaterialTheme.colorScheme.onSurface)
                 }
-                
+
                 IconButton(onClick = { onNavigateToAssets(sessionId) }) {
                     Icon(Icons.Default.ShoppingCart, contentDescription = "Assets", tint = MaterialTheme.colorScheme.onSurface)
                 }
-                
+
                 IconButton(onClick = { viewModel.toggleDebugMode() }) {
                     Icon(Icons.Default.Build, contentDescription = "Debug", tint = if (uiState.isDebugMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                 }
-                
+
                 IconButton(onClick = { onNavigateToExport(sessionId) }) {
                     Icon(Icons.Default.Share, contentDescription = "Export", tint = MaterialTheme.colorScheme.onSurface)
                 }
