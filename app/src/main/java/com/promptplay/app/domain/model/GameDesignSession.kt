@@ -34,7 +34,10 @@ data class GeneratedAsset(
     val type: AssetType,
     val localPath: String,
     val sourceUrl: String? = null,
-    val prompt: String? = null
+    val prompt: String? = null,
+    val sizeBytes: Long? = null,
+    val dimensions: String? = null,
+    val isGenerating: Boolean = false
 )
 
 @Serializable

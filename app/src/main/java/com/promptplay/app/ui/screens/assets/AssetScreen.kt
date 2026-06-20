@@ -1,5 +1,7 @@
 package com.promptplay.app.ui.screens.assets
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -7,8 +9,10 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -19,6 +23,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.*
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
@@ -33,10 +42,13 @@ import com.promptplay.app.domain.model.AssetType
 import com.promptplay.app.domain.model.GeneratedAsset
 import com.promptplay.app.ui.components.PromptPlayPrimaryButton
 import coil3.compose.SubcomposeAsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun AssetScreen(
     sessionId: String,
@@ -46,25 +58,62 @@ fun AssetScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val tabs = AssetType.entries
+    val snackbarHostState = remember { SnackbarHostState() }
+    
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.importAsset(uri, "Imported File")
+        }
+    }
+
+    LaunchedEffect(uiState.deletedAssetMessage) {
+        uiState.deletedAssetMessage?.let { message ->
+            val result = snackbarHostState.showSnackbar(
+                message = message,
+                actionLabel = "Undo",
+                duration = SnackbarDuration.Short
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                viewModel.undoDelete()
+            }
+            viewModel.clearDeletedMessage()
+        }
+    }
+
+    var fullScreenAsset by remember { mutableStateOf<GeneratedAsset?>(null) }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text("Asset Manager", style = MaterialTheme.typography.titleMedium) },
-                navigationIcon = {
-                    IconButton(onClick = { /* Handle back if needed */ }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { viewModel.importAsset() }) {
-                        Icon(Icons.Default.Add, contentDescription = "Import Asset")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
+            Column {
+                TopAppBar(
+                    title = { Text("Asset Manager", style = MaterialTheme.typography.titleMedium) },
+                    navigationIcon = {
+                        IconButton(onClick = { /* Handle back if needed */ }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { launcher.launch("*/*") }) {
+                            Icon(Icons.Default.Add, contentDescription = "Import Asset")
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent
+                    )
                 )
-            )
+                OutlinedTextField(
+                    value = uiState.searchQuery,
+                    onValueChange = { viewModel.updateSearchQuery(it) },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    placeholder = { Text("Search assets...") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp)
+                )
+            }
         },
         bottomBar = {
             Box(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
@@ -115,11 +164,29 @@ fun AssetScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                val currentAssets = uiState.assets[uiState.selectedTab] ?: emptyList()
+                val currentAssets = uiState.filteredAssets[uiState.selectedTab] ?: emptyList()
 
                 if (currentAssets.isEmpty()) {
                     Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Text("No assets generated yet.", style = MaterialTheme.typography.bodyLarge)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(
+                                imageVector = when(uiState.selectedTab) {
+                                    AssetType.IMAGE -> Icons.Default.Person
+                                    AssetType.AUDIO -> Icons.Default.PlayArrow
+                                    AssetType.MODEL_3D -> Icons.Default.Build
+                                    AssetType.SCRIPT -> Icons.Default.List
+                                },
+                                contentDescription = "Empty",
+                                modifier = Modifier.size(64.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text(
+                                text = if (uiState.searchQuery.isBlank()) "No assets generated yet." else "No assets found matching '${uiState.searchQuery}'.",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 } else {
                     LazyVerticalGrid(
@@ -131,41 +198,182 @@ fun AssetScreen(
                         items(currentAssets) { asset ->
                             AssetThumbnailCard(
                                 asset = asset,
-                                onClick = { viewModel.previewAsset(asset) }
+                                onClick = { viewModel.previewAsset(asset) },
+                                onLongClick = { fullScreenAsset = asset }
                             )
                         }
                     }
                 }
             }
 
-            // Preview Overlay
             if (uiState.previewAsset != null) {
-                AssetPreviewOverlay(
-                    asset = uiState.previewAsset!!,
-                    onClose = { viewModel.closePreview() },
-                    onReplace = { 
-                        viewModel.replaceAsset(it)
-                        viewModel.closePreview()
-                    },
-                    onDelete = { 
-                        viewModel.deleteAsset(it)
-                        viewModel.closePreview()
+                val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+                ModalBottomSheet(
+                    onDismissRequest = { viewModel.closePreview() },
+                    sheetState = sheetState,
+                    containerColor = MaterialTheme.colorScheme.surface
+                ) {
+                    if (uiState.assetToReplace != null) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text("Select a Replacement", style = MaterialTheme.typography.titleMedium)
+                            Spacer(modifier = Modifier.height(16.dp))
+                            LazyVerticalGrid(
+                                columns = GridCells.Fixed(2),
+                                modifier = Modifier.height(300.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                items(uiState.replacementVariants) { variant ->
+                                    Card(
+                                        modifier = Modifier.aspectRatio(1f).clickable(enabled = !variant.isGenerating) {
+                                            viewModel.confirmReplaceAsset(variant)
+                                        },
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        if (variant.isGenerating) {
+                                            ShimmerPlaceholder()
+                                        } else {
+                                            if (variant.type == AssetType.IMAGE) {
+                                                val modelUri = if (variant.localPath.startsWith("file://") || variant.localPath.startsWith("http")) variant.localPath else "file://${variant.localPath}"
+                                                SubcomposeAsyncImage(
+                                                    model = ImageRequest.Builder(LocalContext.current)
+                                                        .data(modelUri)
+                                                        .crossfade(true)
+                                                        .build(),
+                                                    contentDescription = variant.prompt,
+                                                    modifier = Modifier.fillMaxSize(),
+                                                    loading = { ShimmerPlaceholder() },
+                                                    error = { Icon(Icons.Default.Refresh, "Error", tint = MaterialTheme.colorScheme.error) }
+                                                )
+                                            } else {
+                                                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                                    Text("Variant generated", textAlign = TextAlign.Center)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(32.dp))
+                        }
+                    } else {
+                        val asset = uiState.previewAsset!!
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(200.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (asset.type == AssetType.IMAGE) {
+                                    val modelUri = if (asset.localPath.startsWith("file://") || asset.localPath.startsWith("http")) asset.localPath else "file://${asset.localPath}"
+                                    SubcomposeAsyncImage(
+                                        model = ImageRequest.Builder(LocalContext.current)
+                                            .data(modelUri)
+                                            .crossfade(true)
+                                            .build(),
+                                        contentDescription = asset.prompt ?: "Asset Preview",
+                                        modifier = Modifier.fillMaxSize(),
+                                        loading = { ShimmerPlaceholder() },
+                                        error = { Icon(Icons.Default.Refresh, "Error", tint = MaterialTheme.colorScheme.error) }
+                                    )
+                                } else {
+                                    Text("Type: ${asset.type.name}\nPath: ${asset.localPath}", textAlign = TextAlign.Center)
+                                }
+                            }
+                            
+                            Spacer(modifier = Modifier.height(16.dp))
+                            
+                            Text(asset.prompt ?: "No Prompt", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            
+                            val details = listOfNotNull(
+                                asset.dimensions?.let { "Dimensions: $it" },
+                                asset.sizeBytes?.let { "Size: ${it / 1024} KB" }
+                            ).joinToString(" • ")
+                            
+                            if (details.isNotEmpty()) {
+                                Text(details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            
+                            Spacer(modifier = Modifier.height(24.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceEvenly
+                            ) {
+                                Button(onClick = { viewModel.startReplaceAsset(asset) }) {
+                                    Icon(Icons.Default.Refresh, contentDescription = "Replace")
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Replace")
+                                }
+                                FilledTonalButton(onClick = { viewModel.deleteAsset(asset) }, colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer)) {
+                                    Icon(Icons.Default.Delete, contentDescription = "Delete")
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Delete")
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(32.dp))
+                        }
                     }
-                )
+                }
+            }
+            
+            if (fullScreenAsset != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black)
+                        .clickable { fullScreenAsset = null },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (fullScreenAsset!!.type == AssetType.IMAGE) {
+                        val modelUri = if (fullScreenAsset!!.localPath.startsWith("file://") || fullScreenAsset!!.localPath.startsWith("http")) fullScreenAsset!!.localPath else "file://${fullScreenAsset!!.localPath}"
+                        SubcomposeAsyncImage(
+                            model = ImageRequest.Builder(LocalContext.current)
+                                .data(modelUri)
+                                .crossfade(true)
+                                .build(),
+                            contentDescription = fullScreenAsset!!.prompt ?: "Asset Preview",
+                            modifier = Modifier.fillMaxSize().padding(16.dp),
+                            loading = { ShimmerPlaceholder() },
+                            error = { Icon(Icons.Default.Refresh, "Error", tint = MaterialTheme.colorScheme.error) }
+                        )
+                    } else {
+                        Text(
+                            text = "No full screen preview for ${fullScreenAsset!!.type.name}",
+                            color = Color.White,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+                }
             }
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AssetThumbnailCard(
     asset: GeneratedAsset,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
 ) {
     Card(
         modifier = Modifier
             .aspectRatio(1f)
-            .clickable(onClick = onClick),
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            ),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
@@ -175,7 +383,10 @@ fun AssetThumbnailCard(
             if (asset.type == AssetType.IMAGE) {
                 val modelUri = if (asset.localPath.startsWith("file://") || asset.localPath.startsWith("http")) asset.localPath else "file://${asset.localPath}"
                 SubcomposeAsyncImage(
-                    model = modelUri,
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(modelUri)
+                        .crossfade(true)
+                        .build(),
                     contentDescription = asset.prompt ?: "Asset Thumbnail",
                     modifier = Modifier.fillMaxSize(),
                     loading = { ShimmerPlaceholder() },
@@ -187,81 +398,6 @@ fun AssetThumbnailCard(
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall
                 )
-            }
-        }
-    }
-}
-
-@Composable
-fun AssetPreviewOverlay(
-    asset: GeneratedAsset,
-    onClose: () -> Unit,
-    onReplace: (GeneratedAsset) -> Unit,
-    onDelete: (GeneratedAsset) -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.7f))
-            .clickable(onClick = onClose),
-        contentAlignment = Alignment.Center
-    ) {
-        Card(
-            modifier = Modifier
-                .padding(32.dp)
-                .fillMaxWidth()
-                .aspectRatio(0.8f)
-                .clickable { /* Prevent closing when clicking card */ },
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-        ) {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("Asset Preview", style = MaterialTheme.typography.titleLarge)
-                
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .padding(vertical = 16.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (asset.type == AssetType.IMAGE) {
-                        val modelUri = if (asset.localPath.startsWith("file://") || asset.localPath.startsWith("http")) asset.localPath else "file://${asset.localPath}"
-                        SubcomposeAsyncImage(
-                            model = modelUri,
-                            contentDescription = asset.prompt ?: "Asset Preview",
-                            modifier = Modifier.fillMaxSize(),
-                            loading = { ShimmerPlaceholder() },
-                            error = { Icon(Icons.Default.Refresh, "Error", tint = MaterialTheme.colorScheme.error) }
-                        )
-                    } else {
-                        Text("Type: ${asset.type.name}\nPath: ${asset.localPath}", textAlign = TextAlign.Center)
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    IconButton(
-                        onClick = { onReplace(asset) },
-                        modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp))
-                    ) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Replace", tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                    }
-                    IconButton(
-                        onClick = { onDelete(asset) },
-                        modifier = Modifier.background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(12.dp))
-                    ) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.onErrorContainer)
-                    }
-                }
             }
         }
     }
