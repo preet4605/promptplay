@@ -6,6 +6,12 @@ sealed class AppError {
     object NetworkError : AppError()
     object ApiKeyMissing : AppError()
     data class UnknownError(val throwable: Throwable) : AppError()
+
+    fun toUserFriendlyMessage(): String = when (this) {
+        is NetworkError -> "Network connection issue. Please check your internet connection."
+        is ApiKeyMissing -> "API key is missing. Please configure it in Settings."
+        is UnknownError -> "An unexpected error occurred. Please try again."
+    }
 }
 
 class AppErrorException(val error: AppError) : Exception()

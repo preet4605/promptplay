@@ -20,6 +20,7 @@ import com.promptplay.app.domain.session.GameDesignSessionManager
 import com.promptplay.app.domain.api.AssetCache
 import com.promptplay.app.domain.api.ImageGenerator
 import com.promptplay.app.domain.repository.ProjectRepository
+import com.promptplay.app.util.NetworkMonitor
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -40,6 +41,7 @@ class AppContainer(private val context: Context) {
         }
     }
 
+    val networkMonitor = NetworkMonitor(context)
     val userKeyStore = UserKeyStore(context)
     
     val providerManager = ProviderManager(

@@ -19,6 +19,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
+import com.promptplay.app.ui.components.InlineErrorView
+import com.promptplay.app.util.AppError
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,7 +63,11 @@ fun PlanningScreen(
             contentAlignment = Alignment.Center
         ) {
             if (uiState.isError) {
-                ErrorState(onRetry = { viewModel.retry() })
+                InlineErrorView(
+                    error = uiState.error ?: AppError.UnknownError(Exception("Planning failed")),
+                    onRetry = { viewModel.retry() },
+                    lastRetryTime = uiState.lastRetryTime
+                )
             } else {
                 LoadingState(
                     currentStep = uiState.steps.getOrNull(uiState.currentStepIndex) ?: "Loading...",
@@ -146,13 +152,3 @@ fun LoadingState(currentStep: String, progress: Float) {
     }
 }
 
-@Composable
-fun ErrorState(onRetry: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("Oops, something went wrong.", style = MaterialTheme.typography.titleLarge)
-        Spacer(modifier = Modifier.height(16.dp))
-        Button(onClick = onRetry) {
-            Text("Retry")
-        }
-    }
-}

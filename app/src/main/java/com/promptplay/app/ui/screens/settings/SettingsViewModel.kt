@@ -25,7 +25,8 @@ data class ProviderSetting(
 data class KeylessProviderSetting(
     val name: String,
     val enabled: Boolean,
-    val health: ProviderHealth?
+    val health: ProviderHealth?,
+    val url: String
 )
 
 data class SettingsUiState(
@@ -67,11 +68,11 @@ class SettingsViewModel(
         "Google (Gemini)" to "https://aistudio.google.com/app/apikey"
     )
 
-    private val keylessProviderNames = listOf(
-        "OVH AI",
-        "Kilo Gateway",
-        "LLM7.io",
-        "Pollinations Text"
+    private val keylessProviderDetails = listOf(
+        "OVH AI" to "https://endpoints.ai.cloud.ovh.net/",
+        "Kilo Gateway" to "https://kilogatway.com/",
+        "LLM7.io" to "https://llm7.io/",
+        "Pollinations Text" to "https://pollinations.ai/"
     )
 
     private val _uiState = MutableStateFlow(SettingsUiState())
@@ -104,12 +105,13 @@ class SettingsViewModel(
             }
         }
         
-        val keyless = keylessProviderNames.map { name ->
+        val keyless = keylessProviderDetails.map { (name, url) ->
             val toggleKey = "${name.replace(" ", "")}Toggle"
             KeylessProviderSetting(
                 name = name,
                 enabled = keyStore.getKey(toggleKey)?.toBoolean() ?: true,
-                health = healths[name]
+                health = healths[name],
+                url = url
             )
         }
         
@@ -185,7 +187,7 @@ class SettingsViewModel(
             var totalLatency = 0L
             
             val toTest = _uiState.value.apiKeyProviders.filter { it.key.isNotBlank() } +
-                         _uiState.value.keylessProviders.filter { it.enabled }.map { ProviderSetting(it.name, "", false, it.health, "") }
+                         _uiState.value.keylessProviders.filter { it.enabled }.map { ProviderSetting(it.name, "", false, it.health, it.url) }
                          
             for (provider in toTest) {
                 val result = providerManager.testProvider(provider.name, messages)

@@ -13,7 +13,8 @@ import com.promptplay.app.util.AppError
 fun InlineErrorView(
     error: AppError,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    lastRetryTime: Long? = null
 ) {
     Card(
         modifier = modifier
@@ -26,14 +27,8 @@ fun InlineErrorView(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            val message = when (error) {
-                is AppError.NetworkError -> "Network connection failed. Please check your internet."
-                is AppError.ApiKeyMissing -> "API key is missing or invalid."
-                is AppError.UnknownError -> "An unexpected error occurred: ${error.throwable.localizedMessage}"
-            }
-            
             Text(
-                text = message,
+                text = error.toUserFriendlyMessage(),
                 color = MaterialTheme.colorScheme.onErrorContainer,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
@@ -48,6 +43,17 @@ fun InlineErrorView(
                 )
             ) {
                 Text("Retry")
+            }
+            
+            if (lastRetryTime != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                val format = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+                val timeStr = format.format(java.util.Date(lastRetryTime))
+                Text(
+                    text = "Last retry at $timeStr",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f)
+                )
             }
         }
     }

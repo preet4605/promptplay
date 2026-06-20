@@ -52,6 +52,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.promptplay.app.ui.components.PromptPlayPrimaryButton
+import com.promptplay.app.PromptPlayApplication
+import androidx.compose.ui.platform.LocalContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,6 +66,10 @@ fun VariantScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val haptics = LocalHapticFeedback.current
+
+    val context = LocalContext.current
+    val application = context.applicationContext as PromptPlayApplication
+    val isOnline by application.container.networkMonitor.isOnline.collectAsState()
 
     Scaffold(
         topBar = {
@@ -213,7 +219,8 @@ fun VariantScreen(
                         onClick = { viewModel.reRoll() },
                         modifier = Modifier
                             .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
-                            .size(48.dp)
+                            .size(48.dp),
+                        enabled = isOnline
                     ) {
                         Icon(
                             imageVector = Icons.Default.Refresh,

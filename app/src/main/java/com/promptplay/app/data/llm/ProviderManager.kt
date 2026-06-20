@@ -3,6 +3,8 @@ package com.promptplay.app.data.llm
 import com.promptplay.app.domain.api.LlmProvider
 import com.promptplay.app.domain.model.ChatMessage
 import com.promptplay.app.data.llm.routing.*
+import com.promptplay.app.util.AppError
+import com.promptplay.app.util.AppErrorException
 
 class ProviderManager(
     private val providers: List<LlmProvider>,
@@ -101,7 +103,11 @@ class ProviderManager(
             }
         }
 
-        return Result.failure(lastException ?: Exception("All providers exhausted or failed"))
+        if (enabledProviders.isEmpty()) {
+            return Result.failure(AppErrorException(AppError.ApiKeyMissing))
+        }
+
+        return Result.failure(AppErrorException(AppError.UnknownError(lastException ?: Exception("All providers exhausted or failed"))))
     }
 
     suspend fun testProvider(name: String, messages: List<ChatMessage>): Result<String> {

@@ -61,16 +61,22 @@ fun DebugConsoleScreen() {
                     Button(onClick = {
                         val file = FileLogger.getCurrentLogFile()
                         if (file != null && file.exists()) {
+                            val logText = file.readText()
+                            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                            val clip = android.content.ClipData.newPlainText("App Log", logText)
+                            clipboard.setPrimaryClip(clip)
+
                             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_STREAM, uri)
+                                putExtra(Intent.EXTRA_SUBJECT, "PromptPlay Bug Report")
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             }
-                            context.startActivity(Intent.createChooser(shareIntent, "Share App Log"))
+                            context.startActivity(Intent.createChooser(shareIntent, "Report Issue"))
                         }
                     }) {
-                        Text("Export")
+                        Text("Report this")
                     }
                 }
             }

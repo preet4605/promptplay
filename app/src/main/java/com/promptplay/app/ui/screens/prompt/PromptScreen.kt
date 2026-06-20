@@ -35,6 +35,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.platform.LocalContext
+import com.promptplay.app.PromptPlayApplication
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,6 +60,10 @@ fun PromptScreen(
 
     var chipsVisible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { chipsVisible = true }
+
+    val context = LocalContext.current
+    val application = context.applicationContext as PromptPlayApplication
+    val isOnline by application.container.networkMonitor.isOnline.collectAsState()
 
     Scaffold(
         topBar = {
@@ -132,7 +138,9 @@ fun PromptScreen(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(
                     onDone = {
-                        viewModel.onCreateGame { sessionId -> onNavigateToPlanning(sessionId) }
+                        if (isOnline) {
+                            viewModel.onCreateGame { sessionId -> onNavigateToPlanning(sessionId) }
+                        }
                     }
                 )
             )
@@ -169,10 +177,10 @@ fun PromptScreen(
                     .height(56.dp)
                     .then(if (uiState.isLoading) Modifier.shimmerEffect() else Modifier),
                 shape = RoundedCornerShape(28.dp),
-                enabled = !uiState.isLoading
+                enabled = !uiState.isLoading && isOnline
             ) {
                 Text(
-                    text = if (uiState.isLoading) "Planning..." else "Create Game",
+                    text = if (!isOnline) "Offline: AI features require internet" else if (uiState.isLoading) "Planning..." else "Create Game",
                     style = MaterialTheme.typography.titleMedium
                 )
             }

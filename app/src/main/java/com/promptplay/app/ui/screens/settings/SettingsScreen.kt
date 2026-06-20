@@ -286,25 +286,49 @@ fun KeylessProviderSection(
     provider: KeylessProviderSetting,
     viewModel: SettingsViewModel
 ) {
-    Row(
+    val context = LocalContext.current
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .glassmorphism(shape = RoundedCornerShape(16.dp))
             .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(text = provider.name, style = MaterialTheme.typography.bodyLarge)
-            HealthIndicator(provider.health)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(text = provider.name, style = MaterialTheme.typography.bodyLarge)
+                HealthIndicator(provider.health)
+            }
+            Switch(
+                checked = provider.enabled,
+                onCheckedChange = { viewModel.toggleKeyless(provider.name, it) }
+            )
         }
-        Switch(
-            checked = provider.enabled,
-            onCheckedChange = { viewModel.toggleKeyless(provider.name, it) }
-        )
+        
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End
+        ) {
+            Text(
+                text = "More Info",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(provider.url))
+                        context.startActivity(intent)
+                    }
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+            )
+        }
     }
 }
 

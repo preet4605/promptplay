@@ -23,6 +23,14 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.compose.runtime.LaunchedEffect
 import com.promptplay.app.util.DebugLogger
 import com.promptplay.app.util.DebugEvent
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.MaterialTheme
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.promptplay.app.navigation.HomeRoute
@@ -46,6 +54,10 @@ fun PromptPlayApp() {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
+    val context = LocalContext.current
+    val application = context.applicationContext as PromptPlayApplication
+    val isOnline by application.container.networkMonitor.isOnline.collectAsState()
+
     // Requirements: Bottom navigation visible on Home, Library, Create(Prompt), Settings
     val showBottomNav = currentDestination?.hasRoute(HomeRoute::class) == true ||
             currentDestination?.hasRoute(LibraryRoute::class) == true ||
@@ -58,8 +70,9 @@ fun PromptPlayApp() {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            AnimatedVisibility(
-                visible = showBottomNav,
+            androidx.compose.foundation.layout.Column {
+                AnimatedVisibility(
+                    visible = showBottomNav,
                 enter = expandVertically(),
                 exit = shrinkVertically()
             ) {
@@ -113,6 +126,23 @@ fun PromptPlayApp() {
                         label = { Text("Settings") }
                     )
                 }
+            }
+            AnimatedVisibility(
+                visible = !isOnline,
+                enter = expandVertically(),
+                exit = shrinkVertically()
+            ) {
+                Text(
+                    text = "You are currently offline.",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.errorContainer)
+                        .padding(8.dp),
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
             }
         }
     ) { innerPadding ->
