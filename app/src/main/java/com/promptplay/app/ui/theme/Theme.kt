@@ -10,6 +10,8 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -57,13 +59,31 @@ private val LightColorScheme = lightColorScheme(
     onErrorContainer = LightOnErrorContainer
 )
 
+val LocalPerformanceMode = staticCompositionLocalOf { false }
+
+private val HighContrastDarkColorScheme = darkColorScheme(
+    primary = Color(0xFFFFFFFF),
+    onPrimary = Color(0xFF000000),
+    primaryContainer = Color(0xFF444444),
+    onPrimaryContainer = Color(0xFFFFFFFF),
+    background = Color(0xFF000000),
+    onBackground = Color(0xFFFFFFFF),
+    surface = Color(0xFF111111),
+    onSurface = Color(0xFFFFFFFF),
+    error = Color(0xFFFF5555),
+    onError = Color(0xFF000000)
+)
+
 @Composable
 fun PromptPlayTheme(
     darkTheme: Boolean = true, // Default to dark theme as required
     dynamicColor: Boolean = false, // Dynamic color might override brand colors, let's keep it false by default to stick to brand
+    isHighContrastMode: Boolean = false,
+    isPerformanceMode: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
+        isHighContrastMode -> HighContrastDarkColorScheme
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
@@ -81,9 +101,13 @@ fun PromptPlayTheme(
         }
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalPerformanceMode provides isPerformanceMode
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
+    }
 }

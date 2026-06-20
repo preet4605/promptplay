@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.promptplay.app-mergeReleaseResources-52:/values-b+sr+Latn/values-b+sr+Latn.xml",
+            "outputFile": "com.promptplay.app-mergeReleaseResources-53:/values-b+sr+Latn/values-b+sr+Latn.xml",
             "map": [
                 {
                     "source": "/data/data/com.termux/files/home/.gradle/caches/8.11/transforms/6c7ef3537e698636fcfb76c6ab183cfc/transformed/foundation-release/res/values-b+sr+Latn/values-b+sr+Latn.xml",

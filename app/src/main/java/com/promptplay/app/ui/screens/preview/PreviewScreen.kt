@@ -124,7 +124,8 @@ fun PreviewScreen(
         ) {
             val dummyScene = remember { com.promptplay.app.runtime.two.Scene2D() }
 
-            val blurRadius by animateDpAsState(targetValue = if (!uiState.isPlaying) 16.dp else 0.dp)
+            val isPerformanceMode = com.promptplay.app.ui.theme.LocalPerformanceMode.current
+            val blurRadius by animateDpAsState(targetValue = if (!uiState.isPlaying && !isPerformanceMode) 16.dp else 0.dp)
             val restartAlpha by animateFloatAsState(
                 targetValue = if (uiState.restartTrigger % 2 == 0) 1f else 0.99f,
                 animationSpec = tween(50)
@@ -137,7 +138,7 @@ fun PreviewScreen(
                 onEntityCountUpdated = { count -> viewModel.updateStats(uiState.fps, count) },
                 modifier = Modifier
                     .fillMaxSize()
-                    .blur(blurRadius)
+                    .let { if (blurRadius > 0.dp) it.blur(blurRadius) else it }
                     .alpha(if (restartAlpha < 1f) 0.5f else 1f)
             )
 

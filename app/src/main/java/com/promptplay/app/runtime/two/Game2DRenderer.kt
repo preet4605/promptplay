@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -12,6 +13,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.withTransform
 import kotlinx.coroutines.delay
@@ -34,7 +38,30 @@ fun Game2DRenderer(
     // State object to force recomposition for the canvas
     var tick by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(scene, isPaused) {
+    var lifecyclePaused by remember { mutableStateOf(false) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) {
+                lifecyclePaused = true
+            } else if (event == Lifecycle.Event.ON_RESUME) {
+                lifecyclePaused = false
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            scene.bitmaps.clear()
+        }
+    }
+
+    LaunchedEffect(scene, isPaused, lifecyclePaused) {
         var lastFrameTime = System.nanoTime()
         while (isActive) {
             withFrameNanos { frameTime ->
@@ -59,7 +86,7 @@ fun Game2DRenderer(
                 }
 
                 // Call update callback
-                if (!isPaused) {
+                if (!isPaused && !lifecyclePaused) {
                     onUpdate(dtSeconds)
                 }
 

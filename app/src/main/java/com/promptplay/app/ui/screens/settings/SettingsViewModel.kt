@@ -36,7 +36,9 @@ data class SettingsUiState(
     val testResult: String? = null,
     val testSummary: String? = null,
     val cacheSizeMb: Double = 0.0,
-    val appVersion: String = ""
+    val appVersion: String = "",
+    val isPerformanceMode: Boolean = false,
+    val isHighContrastMode: Boolean = false
 )
 
 class SettingsViewModel(
@@ -118,9 +120,21 @@ class SettingsViewModel(
         _uiState.update {
             it.copy(
                 apiKeyProviders = providers,
-                keylessProviders = keyless
+                keylessProviders = keyless,
+                isPerformanceMode = keyStore.getKey("pref_performance_mode")?.toBoolean() ?: false,
+                isHighContrastMode = keyStore.getKey("pref_high_contrast_mode")?.toBoolean() ?: false
             )
         }
+    }
+
+    fun togglePerformanceMode(enabled: Boolean) {
+        keyStore.saveKey("pref_performance_mode", enabled.toString())
+        _uiState.update { it.copy(isPerformanceMode = enabled) }
+    }
+
+    fun toggleHighContrastMode(enabled: Boolean) {
+        keyStore.saveKey("pref_high_contrast_mode", enabled.toString())
+        _uiState.update { it.copy(isHighContrastMode = enabled) }
     }
 
     private fun updateHealth() {

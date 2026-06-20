@@ -93,12 +93,15 @@ fun LibraryScreen(
                             DropdownMenuItem(
                                 text = { Text("Sort by Recent") },
                                 onClick = { viewModel.updateSortMode(SortMode.RECENT); sortExpanded = false },
-                                trailingIcon = { if (uiState.sortMode == SortMode.RECENT) Icon(Icons.Default.Check, null) }
+                                trailingIcon = { if (uiState.sortMode == SortMode.RECENT) Icon(Icons.Default.Check, "Selected") }
                             )
                             DropdownMenuItem(
-                                text = { Text("Sort by Name") },
-                                onClick = { viewModel.updateSortMode(SortMode.NAME); sortExpanded = false },
-                                trailingIcon = { if (uiState.sortMode == SortMode.NAME) Icon(Icons.Default.Check, null) }
+                                text = { Text("Name") },
+                                onClick = { 
+                                    viewModel.updateSortMode(SortMode.NAME)
+                                    sortExpanded = false
+                                },
+                                trailingIcon = { if (uiState.sortMode == SortMode.NAME) Icon(Icons.Default.Check, "Selected") }
                             )
                         }
                     }
@@ -294,12 +297,12 @@ fun ProjectCard(
                             DropdownMenuItem(
                                 text = { Text("Open") },
                                 onClick = { showMenu = false; onClick() },
-                                leadingIcon = { Icon(Icons.Default.PlayArrow, null) }
+                                leadingIcon = { Icon(Icons.Default.PlayArrow, contentDescription = "Open") }
                             )
                             DropdownMenuItem(
                                 text = { Text(if (project.isPinned) "Unpin" else "Pin") },
                                 onClick = { showMenu = false; onPin() },
-                                leadingIcon = { Icon(Icons.Default.Star, null) }
+                                leadingIcon = { Icon(Icons.Default.Star, contentDescription = if (project.isPinned) "Unpin" else "Pin") }
                             )
                             DropdownMenuItem(
                                 text = { Text("Duplicate") },

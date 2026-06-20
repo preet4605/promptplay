@@ -154,6 +154,45 @@ fun SettingsScreen(
         
         Spacer(modifier = Modifier.height(16.dp))
         
+        // Appearance & Performance Section
+        Text(
+            text = "Appearance & Performance",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .glassmorphism(shape = RoundedCornerShape(16.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(text = "Performance Mode", style = MaterialTheme.typography.bodyLarge)
+                Switch(
+                    checked = uiState.isPerformanceMode,
+                    onCheckedChange = { viewModel.togglePerformanceMode(it) }
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(text = "High Contrast Mode", style = MaterialTheme.typography.bodyLarge)
+                Switch(
+                    checked = uiState.isHighContrastMode,
+                    onCheckedChange = { viewModel.toggleHighContrastMode(it) }
+                )
+            }
+        }
+        
+        Spacer(modifier = Modifier.height(16.dp))
+
         // Storage Section
         Text(
             text = "Storage",
@@ -177,6 +216,7 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
+                    .minimumInteractiveComponentSize()
                     .clip(RoundedCornerShape(8.dp))
                     .clickable {
                         viewModel.clearCache(context)
@@ -200,7 +240,7 @@ fun SettingsScreen(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(Icons.Default.Share, contentDescription = "Export icon", modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Text("Export Logs")
         }
@@ -231,7 +271,7 @@ fun SettingsScreen(
                     text = "Privacy Policy",
                     style = MaterialTheme.typography.bodySmall.copy(textDecoration = TextDecoration.Underline),
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.minimumInteractiveComponentSize().clickable {
                         Toast.makeText(context, "Privacy Policy opening...", Toast.LENGTH_SHORT).show()
                     }
                 )
@@ -239,7 +279,7 @@ fun SettingsScreen(
                     text = "Terms of Service",
                     style = MaterialTheme.typography.bodySmall.copy(textDecoration = TextDecoration.Underline),
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.minimumInteractiveComponentSize().clickable {
                         Toast.makeText(context, "Terms of Service opening...", Toast.LENGTH_SHORT).show()
                     }
                 )
@@ -321,6 +361,7 @@ fun KeylessProviderSection(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
+                    .minimumInteractiveComponentSize()
                     .clip(RoundedCornerShape(8.dp))
                     .clickable {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(provider.url))
@@ -415,6 +456,7 @@ fun ProviderSection(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
+                    .minimumInteractiveComponentSize()
                     .clip(RoundedCornerShape(8.dp))
                     .clickable {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(provider.url))

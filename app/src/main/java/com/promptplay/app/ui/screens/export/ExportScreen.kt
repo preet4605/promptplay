@@ -69,7 +69,7 @@ fun ExportScreen(
             ExportOptionCard(
                 title = "Save ZIP",
                 description = "Save the complete Android Studio project as a ZIP file.",
-                icon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
+                icon = { Icon(Icons.Default.ArrowDropDown, contentDescription = "Save ZIP") },
                 onClick = { viewModel.exportSave(gameFolder, outputZipFile, context) },
                 isLoading = state is ExportState.InProgress && (state as ExportState.InProgress).type == ExportType.SAVE
             )
@@ -78,7 +78,7 @@ fun ExportScreen(
             ExportOptionCard(
                 title = "Share",
                 description = "Share the ZIP file via Android Sharesheet.",
-                icon = { Icon(Icons.Default.Share, contentDescription = null) },
+                icon = { Icon(Icons.Default.Share, contentDescription = "Share") },
                 onClick = { viewModel.exportShare(gameFolder, outputZipFile, context) },
                 isLoading = state is ExportState.InProgress && (state as ExportState.InProgress).type == ExportType.SHARE
             )
@@ -87,7 +87,7 @@ fun ExportScreen(
             ExportOptionCard(
                 title = "Export to Android Studio",
                 description = "Export directly for Android Studio.",
-                icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                icon = { Icon(Icons.Default.Settings, contentDescription = "Export to Android Studio") },
                 onClick = { viewModel.exportAndroidStudio(gameFolder, outputZipFile, context) },
                 isLoading = state is ExportState.InProgress && (state as ExportState.InProgress).type == ExportType.ANDROID_STUDIO
             )
@@ -96,7 +96,7 @@ fun ExportScreen(
             ExportOptionCard(
                 title = "Copy GitHub Actions",
                 description = "Copy the CI/CD workflow for building your game APK.",
-                icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                icon = { Icon(Icons.Default.Settings, contentDescription = "Copy GitHub Actions") },
                 onClick = {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     val clip = ClipData.newPlainText("GitHub Actions Workflow", GitHubActionsExporter.generateWorkflowYaml())

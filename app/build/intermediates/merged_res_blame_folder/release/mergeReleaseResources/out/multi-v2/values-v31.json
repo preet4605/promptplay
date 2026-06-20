@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.promptplay.app-mergeReleaseResources-52:/values-v31/values-v31.xml",
+            "outputFile": "com.promptplay.app-mergeReleaseResources-53:/values-v31/values-v31.xml",
             "map": [
                 {
                     "source": "/data/data/com.termux/files/home/.gradle/caches/8.11/transforms/b2a92694483d5387f42bb0d2015d91ae/transformed/core-splashscreen-1.0.1/res/values-v31/values-v31.xml",

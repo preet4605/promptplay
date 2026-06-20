@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.promptplay.app-mergeReleaseResources-52:/values-bg/values-bg.xml",
+            "outputFile": "com.promptplay.app-mergeReleaseResources-53:/values-bg/values-bg.xml",
             "map": [
                 {
                     "source": "/data/data/com.termux/files/home/.gradle/caches/8.11/transforms/062591279a3963132fe9b01940f89c6c/transformed/ui-release/res/values-bg/values-bg.xml",
