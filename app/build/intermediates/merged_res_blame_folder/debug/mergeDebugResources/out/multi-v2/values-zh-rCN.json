@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.promptplay.app-mergeDebugResources-56:/values-zh-rCN/values-zh-rCN.xml",
+            "outputFile": "com.promptplay.app-mergeDebugResources-57:/values-zh-rCN/values-zh-rCN.xml",
             "map": [
                 {
                     "source": "/data/data/com.termux/files/home/.gradle/caches/8.11/transforms/681a6988e8c4ea8506dbe4721a900d5d/transformed/material-release/res/values-zh-rCN/values-zh-rCN.xml",

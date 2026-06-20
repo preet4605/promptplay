@@ -5,5 +5,6 @@ data class GameProjectSummary(
     val name: String,
     val lastModified: Long,
     val sizeBytes: Long,
-    val filePath: String
+    val filePath: String,
+    val isPinned: Boolean = false
 )

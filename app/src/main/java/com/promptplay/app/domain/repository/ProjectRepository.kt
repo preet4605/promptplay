@@ -10,4 +10,5 @@ interface ProjectRepository {
     suspend fun listProjects(): Result<List<GameProjectSummary>>
     suspend fun deleteProject(projectId: String): Result<Unit>
     suspend fun duplicateProject(projectId: String, newName: String): Result<GameProjectSummary>
+    suspend fun togglePinProject(projectId: String, isPinned: Boolean): Result<GameProjectSummary>
 }

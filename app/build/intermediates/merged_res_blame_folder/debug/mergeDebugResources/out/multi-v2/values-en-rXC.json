@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.promptplay.app-mergeDebugResources-56:/values-en-rXC/values-en-rXC.xml",
+            "outputFile": "com.promptplay.app-mergeDebugResources-57:/values-en-rXC/values-en-rXC.xml",
             "map": [
                 {
                     "source": "/data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/res/values-en-rXC/values-en-rXC.xml",

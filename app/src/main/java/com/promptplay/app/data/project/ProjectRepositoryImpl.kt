@@ -126,7 +126,8 @@ class ProjectRepositoryImpl(
                         name = it.name,
                         lastModified = file.lastModified(),
                         sizeBytes = file.length(),
-                        filePath = file.absolutePath
+                        filePath = file.absolutePath,
+                        isPinned = it.isPinned
                     )
                 }
             }.sortedByDescending { it.lastModified }
@@ -209,7 +210,69 @@ class ProjectRepositoryImpl(
                 name = newName,
                 lastModified = newProjectFile.lastModified(),
                 sizeBytes = newProjectFile.length(),
-                filePath = newProjectFile.absolutePath
+                filePath = newProjectFile.absolutePath,
+                isPinned = newManifest.isPinned
+            )
+        }
+    }
+
+    override suspend fun togglePinProject(projectId: String, isPinned: Boolean): Result<GameProjectSummary> = withContext(Dispatchers.IO) {
+        runCatching {
+            val projectFile = File(projectsDir, "$projectId.game")
+            require(projectFile.exists()) { "Project file not found: $projectId" }
+
+            val tempExtractDir = File(activeProjectsDir, "temp_pin_$projectId")
+            if (tempExtractDir.exists()) tempExtractDir.deleteRecursively()
+            tempExtractDir.mkdirs()
+
+            ZipInputStream(FileInputStream(projectFile)).use { zis ->
+                var entry: ZipEntry?
+                while (zis.nextEntry.also { entry = it } != null) {
+                    val file = File(tempExtractDir, entry!!.name)
+                    if (!file.canonicalPath.startsWith(tempExtractDir.canonicalPath + File.separator)) {
+                        throw SecurityException("Zip entry is outside of the target dir")
+                    }
+                    if (entry!!.isDirectory) {
+                        file.mkdirs()
+                    } else {
+                        file.parentFile?.mkdirs()
+                        FileOutputStream(file).use { fos ->
+                            zis.copyTo(fos)
+                        }
+                    }
+                    zis.closeEntry()
+                }
+            }
+
+            val manifestFile = File(tempExtractDir, "manifest.json")
+            require(manifestFile.exists()) { "manifest.json missing in project" }
+            
+            val oldManifest = json.decodeFromString<ProjectManifest>(manifestFile.readText())
+            val newManifest = oldManifest.copy(isPinned = isPinned)
+            manifestFile.writeText(json.encodeToString(newManifest))
+
+            ZipOutputStream(FileOutputStream(projectFile)).use { zos ->
+                tempExtractDir.walkTopDown().forEach { file ->
+                    if (file.isFile) {
+                        val entryName = file.relativeTo(tempExtractDir).path.replace('\\', '/')
+                        zos.putNextEntry(ZipEntry(entryName))
+                        FileInputStream(file).use { fis ->
+                            fis.copyTo(zos)
+                        }
+                        zos.closeEntry()
+                    }
+                }
+            }
+
+            tempExtractDir.deleteRecursively()
+
+            GameProjectSummary(
+                id = projectId,
+                name = newManifest.name,
+                lastModified = projectFile.lastModified(),
+                sizeBytes = projectFile.length(),
+                filePath = projectFile.absolutePath,
+                isPinned = newManifest.isPinned
             )
         }
     }

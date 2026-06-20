@@ -8,7 +8,8 @@ data class ProjectManifest(
     val id: String,
     val name: String,
     val version: String = "1.0",
-    val engineVersion: String = "1.0"
+    val engineVersion: String = "1.0",
+    val isPinned: Boolean = false
 )
 
 @Serializable
