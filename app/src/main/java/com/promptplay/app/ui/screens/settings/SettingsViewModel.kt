@@ -1,7 +1,9 @@
 package com.promptplay.app.ui.screens.settings
 
 import androidx.lifecycle.ViewModel
+import android.content.Context
 import androidx.lifecycle.viewModelScope
+import java.io.File
 import com.promptplay.app.data.llm.ProviderHealth
 import com.promptplay.app.data.llm.ProviderManager
 import com.promptplay.app.data.llm.UserKeyStore
@@ -30,7 +32,10 @@ data class SettingsUiState(
     val apiKeyProviders: List<ProviderSetting> = emptyList(),
     val keylessProviders: List<KeylessProviderSetting> = emptyList(),
     val isTesting: Boolean = false,
-    val testResult: String? = null
+    val testResult: String? = null,
+    val testSummary: String? = null,
+    val cacheSizeMb: Double = 0.0,
+    val appVersion: String = ""
 )
 
 class SettingsViewModel(
@@ -78,7 +83,10 @@ class SettingsViewModel(
 
     private fun loadState() {
         val healths = providerManager.getAllHealth()
-        val providers = providerDetails.map { (name, url) ->
+        val orderString = keyStore.getKey("provider_order") ?: ""
+        val orderList = orderString.split(",").filter { it.isNotBlank() }
+        
+        var providers = providerDetails.map { (name, url) ->
             val existing = _uiState.value.apiKeyProviders.find { it.name == name }
             ProviderSetting(
                 name = name,
@@ -87,6 +95,13 @@ class SettingsViewModel(
                 health = healths[name],
                 url = url
             )
+        }
+        
+        if (orderList.isNotEmpty()) {
+            providers = providers.sortedBy { 
+                val index = orderList.indexOf(it.name)
+                if (index != -1) index else Int.MAX_VALUE 
+            }
         }
         
         val keyless = keylessProviderNames.map { name ->
@@ -162,18 +177,106 @@ class SettingsViewModel(
 
     fun testProviders() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isTesting = true, testResult = null) }
+            _uiState.update { it.copy(isTesting = true, testResult = null, testSummary = null) }
             
-            val result = providerManager.chat(listOf(ChatMessage(role = "user", content = "Hello! Please reply with 'ok'.")))
+            val messages = listOf(ChatMessage(role = "user", content = "Hello! Please reply with 'ok'."))
+            var passed = 0
+            var failed = 0
+            var totalLatency = 0L
+            
+            val toTest = _uiState.value.apiKeyProviders.filter { it.key.isNotBlank() } +
+                         _uiState.value.keylessProviders.filter { it.enabled }.map { ProviderSetting(it.name, "", false, it.health, "") }
+                         
+            for (provider in toTest) {
+                val result = providerManager.testProvider(provider.name, messages)
+                if (result.isSuccess) {
+                    passed++
+                    totalLatency += com.promptplay.app.data.llm.routing.KeyHealthChecker.getLatency(provider.name)
+                } else {
+                    failed++
+                }
+            }
             
             updateHealth()
+            
+            val avgLatency = if (passed > 0) totalLatency / passed else 0
+            val summary = "Tested ${toTest.size} providers.\nPassed: $passed\nFailed: $failed\nAvg Latency: ${avgLatency}ms"
             
             _uiState.update { 
                 it.copy(
                     isTesting = false,
-                    testResult = if (result.isSuccess) "Test passed: ${result.getOrNull()}" else "Test failed: ${result.exceptionOrNull()?.message}"
+                    testSummary = summary
                 )
             }
         }
     }
+    fun calculateAppVersion(context: Context) {
+        try {
+            val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+            val version = pInfo.versionName
+            val build = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                pInfo.longVersionCode.toString()
+            } else {
+                @Suppress("DEPRECATION")
+                pInfo.versionCode.toString()
+            }
+            _uiState.update { it.copy(appVersion = "v$version (Build $build)") }
+        } catch (e: Exception) {
+            _uiState.update { it.copy(appVersion = "Unknown") }
+        }
+    }
+
+    fun calculateCacheSize(context: Context) {
+        var size = 0L
+        val cacheDir = context.cacheDir
+        if (cacheDir != null && cacheDir.exists()) {
+            size += cacheDir.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
+        }
+        val coilCacheDir = File(context.cacheDir, "image_cache")
+        if (coilCacheDir.exists()) {
+            size += coilCacheDir.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
+        }
+        val sizeMb = size / (1024.0 * 1024.0)
+        _uiState.update { it.copy(cacheSizeMb = sizeMb) }
+    }
+
+    fun clearCache(context: Context) {
+        val cacheDir = context.cacheDir
+        if (cacheDir != null && cacheDir.exists()) {
+            cacheDir.listFiles()?.forEach { it.deleteRecursively() }
+        }
+        val coilCacheDir = File(context.cacheDir, "image_cache")
+        if (coilCacheDir.exists()) {
+            coilCacheDir.deleteRecursively()
+        }
+        calculateCacheSize(context)
+    }
+
+    private fun saveOrder(providers: List<ProviderSetting>) {
+        val orderString = providers.joinToString(",") { it.name }
+        keyStore.saveKey("provider_order", orderString)
+    }
+
+    fun moveProviderUp(providerName: String) {
+        val providers = _uiState.value.apiKeyProviders.toMutableList()
+        val index = providers.indexOfFirst { it.name == providerName }
+        if (index > 0) {
+            val item = providers.removeAt(index)
+            providers.add(index - 1, item)
+            saveOrder(providers)
+            _uiState.update { it.copy(apiKeyProviders = providers) }
+        }
+    }
+
+    fun moveProviderDown(providerName: String) {
+        val providers = _uiState.value.apiKeyProviders.toMutableList()
+        val index = providers.indexOfFirst { it.name == providerName }
+        if (index >= 0 && index < providers.size - 1) {
+            val item = providers.removeAt(index)
+            providers.add(index + 1, item)
+            saveOrder(providers)
+            _uiState.update { it.copy(apiKeyProviders = providers) }
+        }
+    }
+
 }

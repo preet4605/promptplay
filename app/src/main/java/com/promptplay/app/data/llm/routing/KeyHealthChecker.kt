@@ -9,14 +9,22 @@ enum class KeyStatus {
 object KeyHealthChecker {
     private val keyStatuses = ConcurrentHashMap<String, KeyStatus>()
     private val failureCounts = ConcurrentHashMap<String, Int>()
+    private val keyLatencies = ConcurrentHashMap<String, Long>()
 
     fun getStatus(provider: String): KeyStatus {
         return keyStatuses[provider] ?: KeyStatus.HEALTHY
     }
 
-    fun markHealthy(provider: String) {
+    fun getLatency(provider: String): Long {
+        return keyLatencies[provider] ?: 0L
+    }
+
+    fun markHealthy(provider: String, latencyMs: Long? = null) {
         keyStatuses[provider] = KeyStatus.HEALTHY
         failureCounts[provider] = 0
+        if (latencyMs != null) {
+            keyLatencies[provider] = latencyMs
+        }
     }
 
     fun markInvalid(provider: String) {

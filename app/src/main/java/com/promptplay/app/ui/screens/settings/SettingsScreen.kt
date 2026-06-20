@@ -1,7 +1,21 @@
 package com.promptplay.app.ui.screens.settings
 
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import android.widget.Toast
+import androidx.compose.ui.text.font.FontWeight
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -22,10 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.promptplay.app.data.llm.ProviderHealth
 import com.promptplay.app.data.llm.ProviderStatus
@@ -38,6 +49,12 @@ fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+    
+    LaunchedEffect(Unit) {
+        viewModel.calculateAppVersion(context)
+        viewModel.calculateCacheSize(context)
+    }
 
     var isKeylessExpanded by remember { mutableStateOf(true) }
     var isApiKeyExpanded by remember { mutableStateOf(false) }
@@ -61,7 +78,6 @@ fun SettingsScreen(
             color = MaterialTheme.colorScheme.primary
         )
 
-        // Keyless Providers Accordion
         AccordionHeader(
             title = "Keyless Providers",
             isExpanded = isKeylessExpanded,
@@ -76,7 +92,6 @@ fun SettingsScreen(
             }
         }
 
-        // API Key Providers Accordion
         AccordionHeader(
             title = "API Key Providers",
             isExpanded = isApiKeyExpanded,
@@ -93,7 +108,6 @@ fun SettingsScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Actions
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -108,7 +122,7 @@ fun SettingsScreen(
                 onClick = { viewModel.testProviders() },
                 modifier = Modifier.weight(1f)
             ) {
-                Text("Test")
+                Text("Test All")
             }
         }
 
@@ -116,19 +130,125 @@ fun SettingsScreen(
             CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
         }
 
-        uiState.testResult?.let {
+        uiState.testSummary?.let { summary ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .glassmorphism(shape = RoundedCornerShape(16.dp))
+                    .padding(16.dp)
+            ) {
+                Text(
+                    text = "Test Summary",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        
+        Spacer(modifier = Modifier.height(16.dp))
+        
+        // Storage Section
+        Text(
+            text = "Storage",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .glassmorphism(shape = RoundedCornerShape(16.dp))
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
             Text(
-                text = it,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 16.dp)
+                text = String.format("Cache Size: %.2f MB", uiState.cacheSizeMb),
+                style = MaterialTheme.typography.bodyLarge
             )
+            Text(
+                text = "Clear Cache",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable {
+                        viewModel.clearCache(context)
+                        Toast.makeText(context, "Cache Cleared", Toast.LENGTH_SHORT).show()
+                    }
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+            )
+        }
+        
+        Spacer(modifier = Modifier.height(16.dp))
+        
+        // Logs
+        PromptPlayPrimaryButton(
+            onClick = {
+                val sendIntent = Intent().apply {
+                    action = Intent.ACTION_SEND
+                    putExtra(Intent.EXTRA_TEXT, "Exported PromptPlay Logs: (Logs feature coming soon)")
+                    type = "text/plain"
+                }
+                context.startActivity(Intent.createChooser(sendIntent, "Export Logs"))
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Export Logs")
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+        
+        // About Section
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "About PromptPlay",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = uiState.appVersion,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(
+                    text = "Privacy Policy",
+                    style = MaterialTheme.typography.bodySmall.copy(textDecoration = TextDecoration.Underline),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable {
+                        Toast.makeText(context, "Privacy Policy opening...", Toast.LENGTH_SHORT).show()
+                    }
+                )
+                Text(
+                    text = "Terms of Service",
+                    style = MaterialTheme.typography.bodySmall.copy(textDecoration = TextDecoration.Underline),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable {
+                        Toast.makeText(context, "Terms of Service opening...", Toast.LENGTH_SHORT).show()
+                    }
+                )
+            }
         }
         
         Spacer(modifier = Modifier.height(32.dp))
     }
 }
-
 @Composable
 fun AccordionHeader(
     title: String,
@@ -194,6 +314,7 @@ fun ProviderSection(
     viewModel: SettingsViewModel
 ) {
     val context = LocalContext.current
+    val clipboardManager = LocalClipboardManager.current
     
     Column(
         modifier = Modifier
@@ -211,10 +332,60 @@ fun ProviderSection(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                // Avatar
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = provider.name.firstOrNull()?.toString()?.uppercase() ?: "?",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+                
                 Text(text = provider.name, style = MaterialTheme.typography.titleMedium)
+                
                 HealthIndicator(provider.health)
+                
+                // Latency Display
+                val latency = provider.health?.latencyMs ?: 0L
+                if (latency > 0) {
+                    val color = if (latency < 500) Color.Green else if (latency < 1500) Color(0xFFFFA500) else Color.Red
+                    Text(
+                        text = "${latency}ms",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = color
+                    )
+                }
             }
             
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                IconButton(
+                    onClick = { viewModel.moveProviderUp(provider.name) },
+                    modifier = Modifier.size(24.dp)
+                ) {
+                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Move Up")
+                }
+                IconButton(
+                    onClick = { viewModel.moveProviderDown(provider.name) },
+                    modifier = Modifier.size(24.dp)
+                ) {
+                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Move Down")
+                }
+            }
+        }
+        
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End
+        ) {
             Text(
                 text = "Get API Key",
                 style = MaterialTheme.typography.labelMedium,
@@ -238,16 +409,24 @@ fun ProviderSection(
             visualTransformation = if (provider.isVisible) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             trailingIcon = {
-                val label = if (provider.isVisible) "Hide" else "Show"
-                TextButton(onClick = { viewModel.toggleVisibility(provider.name) }) {
-                    Text(text = label)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(
+                        onClick = {
+                            clipboardManager.setText(AnnotatedString(provider.key))
+                            Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+                        }
+                    ) {
+                        Text("Copy")
+                    }
+                    TextButton(onClick = { viewModel.toggleVisibility(provider.name) }) {
+                        Text(text = if (provider.isVisible) "Hide" else "Show")
+                    }
                 }
             },
             shape = RoundedCornerShape(12.dp)
         )
     }
 }
-
 @Composable
 fun HealthIndicator(health: ProviderHealth?) {
     val color by animateColorAsState(

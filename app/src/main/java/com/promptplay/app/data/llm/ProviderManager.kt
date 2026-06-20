@@ -18,6 +18,7 @@ class ProviderManager(
             KeyStatus.INVALID -> ProviderStatus.UNHEALTHY
             KeyStatus.ERROR -> ProviderStatus.UNHEALTHY
         }
+        providerHealth.latencyMs = KeyHealthChecker.getLatency(provider.config.name)
         return providerHealth
     }
 
@@ -65,10 +66,12 @@ class ProviderManager(
             com.promptplay.app.util.DebugLogger.log(com.promptplay.app.util.DebugEvent.ProviderSwitch(message = "Attempting provider: $providerName"))
             
             RateLimitTracker.recordRequest(providerName, modelName)
+            val startTime = System.currentTimeMillis()
             val result = provider.chat(messages)
+            val latency = System.currentTimeMillis() - startTime
 
             if (result.isSuccess) {
-                KeyHealthChecker.markHealthy(providerName)
+                KeyHealthChecker.markHealthy(providerName, latency)
                 return result
             } else {
                 val ex = result.exceptionOrNull() ?: Exception("Unknown error")
@@ -99,5 +102,23 @@ class ProviderManager(
         }
 
         return Result.failure(lastException ?: Exception("All providers exhausted or failed"))
+    }
+
+    suspend fun testProvider(name: String, messages: List<ChatMessage>): Result<String> {
+        val provider = providers.find { it.config.name == name } ?: return Result.failure(Exception("Provider not found"))
+        val startTime = System.currentTimeMillis()
+        val result = provider.chat(messages)
+        val latency = System.currentTimeMillis() - startTime
+        if (result.isSuccess) {
+            KeyHealthChecker.markHealthy(name, latency)
+        } else {
+            val ex = result.exceptionOrNull() ?: Exception("Unknown error")
+            if (ErrorClassifier.isInvalidKeyError(ex)) {
+                KeyHealthChecker.markInvalid(name)
+            } else {
+                KeyHealthChecker.recordFailure(name, isTransportError = ErrorClassifier.isTransportError(ex))
+            }
+        }
+        return result
     }
 }
