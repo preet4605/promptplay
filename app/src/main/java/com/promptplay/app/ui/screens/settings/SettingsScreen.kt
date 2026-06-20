@@ -28,6 +28,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -59,6 +62,19 @@ fun SettingsScreen(
 
     var isKeylessExpanded by remember { mutableStateOf(true) }
     var isApiKeyExpanded by remember { mutableStateOf(false) }
+
+    if (uiState.testSummary != null) {
+        AlertDialog(
+            onDismissRequest = { viewModel.clearTestSummary() },
+            title = { Text("Connection Test") },
+            text = { Text(uiState.testSummary ?: "") },
+            confirmButton = {
+                TextButton(onClick = { viewModel.clearTestSummary() }) {
+                    Text("OK")
+                }
+            }
+        )
+    }
 
     Column(
         modifier = modifier
@@ -450,8 +466,23 @@ fun ProviderSection(
         
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            if (provider.key.isNotEmpty()) {
+                Text(
+                    text = "Test Connection",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { viewModel.testConnection(provider.name) }
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+            } else {
+                Spacer(modifier = Modifier.weight(1f))
+            }
             Text(
                 text = "Get API Key",
                 style = MaterialTheme.typography.labelMedium,
@@ -471,7 +502,17 @@ fun ProviderSection(
             value = provider.key,
             onValueChange = { viewModel.updateKey(provider.name, it) },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("API Key") },
+            label = { 
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("API Key")
+                    if (provider.key.isNotEmpty()) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Icon(Icons.Default.CheckCircle, contentDescription = "Saved", modifier = Modifier.size(16.dp), tint = Color.Green)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Saved", color = Color.Green, style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            },
             singleLine = true,
             visualTransformation = if (provider.isVisible) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),

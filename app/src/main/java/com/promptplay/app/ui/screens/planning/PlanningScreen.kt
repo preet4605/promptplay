@@ -6,6 +6,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
+import com.promptplay.app.R
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
@@ -99,14 +103,20 @@ fun LoadingState(currentStep: String, progress: Float) {
     ) {
         Box(
             modifier = Modifier
-                .size(120.dp)
+                .size(200.dp)
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
                 }
-                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                .clip(RoundedCornerShape(16.dp)),
             contentAlignment = Alignment.Center
         ) {
+            Image(
+                painter = painterResource(id = R.drawable.img_generating),
+                contentDescription = "Generating magic",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
             CircularProgressIndicator(
                 modifier = Modifier.fillMaxSize().padding(16.dp),
                 color = MaterialTheme.colorScheme.primary,

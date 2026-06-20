@@ -228,6 +228,33 @@ class SettingsViewModel(
             }
         }
     }
+
+    fun testConnection(providerName: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isTesting = true, testResult = null, testSummary = null) }
+            val messages = listOf(ChatMessage(role = "user", content = "Hello! Please reply with 'ok'."))
+            
+            val result = providerManager.testProvider(providerName, messages)
+            updateHealth()
+            
+            val summary = if (result.isSuccess) {
+                "Connection to $providerName Successful!"
+            } else {
+                "Failed to connect to $providerName: ${result.exceptionOrNull()?.message}"
+            }
+            
+            _uiState.update { 
+                it.copy(
+                    isTesting = false,
+                    testSummary = summary
+                )
+            }
+        }
+    }
+    
+    fun clearTestSummary() {
+        _uiState.update { it.copy(testSummary = null) }
+    }
     fun calculateAppVersion() {
         try {
             val pInfo = applicationContext.packageManager.getPackageInfo(applicationContext.packageName, 0)

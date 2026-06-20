@@ -9,6 +9,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.promptplay.app.R
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -137,11 +140,14 @@ fun EmptyStateIllustration() {
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
+            Image(
+                painter = painterResource(id = R.drawable.img_empty_state),
+                contentDescription = "No projects illustration",
                 modifier = Modifier
-                    .size(100.dp)
+                    .size(160.dp)
                     .graphicsLayer { translationY = floatY }
-                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(50.dp))
+                    .clip(RoundedCornerShape(16.dp)),
+                contentScale = ContentScale.Crop
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text("No projects yet. Let's build something!", color = MaterialTheme.colorScheme.onSurfaceVariant)
