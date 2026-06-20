@@ -1,17 +1,21 @@
 package com.promptplay.app.ui.screens.editor
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -34,6 +38,41 @@ fun EditorScreen(
     viewModel: EditorViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val hapticFeedback = LocalHapticFeedback.current
+
+    if (uiState.showFindReplaceDialog) {
+        AlertDialog(
+            onDismissRequest = { viewModel.toggleFindReplaceDialog() },
+            title = { Text("Find and Replace") },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = uiState.findText,
+                        onValueChange = { viewModel.onFindTextChanged(it) },
+                        label = { Text("Find") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = uiState.replaceText,
+                        onValueChange = { viewModel.onReplaceTextChanged(it) },
+                        label = { Text("Replace") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.performReplaceAll() }) {
+                    Text("Replace All")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.toggleFindReplaceDialog() }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -41,17 +80,31 @@ fun EditorScreen(
                 title = { Text(fileName ?: "main.js") },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
                 actions = {
-                    IconButton(onClick = { viewModel.askAiToFix() }) {
-                        Icon(Icons.Default.Build, contentDescription = "Fix")
+                    IconButton(onClick = { viewModel.undo() }) {
+                        Text("<", style = TextStyle(fontFamily = FontFamily.Monospace))
+                    }
+                    IconButton(onClick = { viewModel.redo() }) {
+                        Text(">", style = TextStyle(fontFamily = FontFamily.Monospace))
+                    }
+                    IconButton(onClick = { viewModel.toggleFindReplaceDialog() }) {
+                        Icon(Icons.Default.Search, contentDescription = "Find/Replace")
+                    }
+                    AnimatedVisibility(visible = uiState.runtimeErrorLine != null) {
+                        IconButton(onClick = { viewModel.askAiToFix() }) {
+                            Icon(Icons.Default.Build, contentDescription = "Fix", tint = MaterialTheme.colorScheme.error)
+                        }
                     }
                     IconButton(onClick = { viewModel.saveCode() }) {
                         Icon(Icons.Default.Check, contentDescription = "Save")
                     }
-                    IconButton(onClick = { viewModel.runCode() }) {
+                    IconButton(onClick = { 
+                        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                        viewModel.runCode() 
+                    }) {
                         Icon(Icons.Default.PlayArrow, contentDescription = "Run")
                     }
                 }
@@ -76,10 +129,18 @@ fun EditorScreen(
                 ) {
                     val lineCount = uiState.code.count { it == '\n' } + 1
                     for (i in 1..lineCount) {
+                        val isErrorLine = uiState.runtimeErrorLine == i
                         Text(
                             text = i.toString(),
-                            style = TextStyle(fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)),
-                            modifier = Modifier.padding(end = 8.dp)
+                            style = TextStyle(
+                                fontFamily = FontFamily.Monospace,
+                                color = if (isErrorLine) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                            ),
+                            modifier = Modifier
+                                .padding(end = 8.dp)
+                                .background(if (isErrorLine) MaterialTheme.colorScheme.errorContainer else Color.Transparent)
+                                .fillMaxWidth(),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.End
                         )
                     }
                 }
@@ -97,7 +158,7 @@ fun EditorScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     ),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    visualTransformation = JsSyntaxHighlighter()
+                    visualTransformation = JsSyntaxHighlighter(uiState.runtimeErrorLine)
                 )
             }
 
@@ -121,16 +182,33 @@ fun EditorScreen(
     }
 }
 
-class JsSyntaxHighlighter : VisualTransformation {
+class JsSyntaxHighlighter(private val errorLine: Int? = null) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val keywords = listOf("function", "var", "let", "const", "if", "else", "return", "for", "while")
         val keywordPattern = "\\b(${keywords.joinToString("|")})\\b".toRegex()
         val stringPattern = "\".*?\"|'.*?'".toRegex()
         val commentPattern = "//.*|/\\*[\\s\\S]*?\\*/".toRegex()
+        val numberPattern = "\\b\\d+(\\.\\d+)?\\b".toRegex()
 
         val annotatedString = buildAnnotatedString {
             append(text.text)
             
+            // Error line highlighting
+            if (errorLine != null) {
+                var currentLine = 1
+                var lineStart = 0
+                for (i in 0..text.text.length) {
+                    val isNewline = i == text.text.length || text.text[i] == '\n'
+                    if (isNewline) {
+                        if (currentLine == errorLine) {
+                            addStyle(SpanStyle(background = Color(0x33FF0000)), lineStart, i)
+                        }
+                        currentLine++
+                        lineStart = i + 1
+                    }
+                }
+            }
+
             // Keywords
             keywordPattern.findAll(text.text).forEach { result ->
                 addStyle(SpanStyle(color = Color(0xFFC678DD)), result.range.first, result.range.last + 1)
@@ -144,6 +222,11 @@ class JsSyntaxHighlighter : VisualTransformation {
             // Comments
             commentPattern.findAll(text.text).forEach { result ->
                 addStyle(SpanStyle(color = Color(0xFF5C6370)), result.range.first, result.range.last + 1)
+            }
+            
+            // Numbers
+            numberPattern.findAll(text.text).forEach { result ->
+                addStyle(SpanStyle(color = Color(0xFFD19A66)), result.range.first, result.range.last + 1)
             }
         }
         
