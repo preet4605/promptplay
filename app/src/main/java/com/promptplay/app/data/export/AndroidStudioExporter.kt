@@ -16,8 +16,13 @@ class AndroidStudioExporter(private val context: Context) {
      * @param outputZipFile The destination ZIP file to write.
      * @return Result indicating success or failure.
      */
-    suspend fun exportProject(gameFolder: File, outputZipFile: File): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend fun exportProject(
+        gameFolder: File, 
+        outputZipFile: File,
+        onProgress: suspend (Float) -> Unit = {}
+    ): Result<Unit> = withContext(Dispatchers.IO) {
         try {
+            onProgress(0.1f)
             outputZipFile.parentFile?.mkdirs()
             ZipOutputStream(FileOutputStream(outputZipFile)).use { zos ->
                 // Phase 1: Copy export-template/ from assets
@@ -68,6 +73,7 @@ class AndroidStudioExporter(private val context: Context) {
                 }
                 
                 copyAssetFolder(templateRoot)
+                onProgress(0.5f)
                 
                 // Inject GitHub Actions workflow
                 val workflowYaml = GitHubActionsExporter.generateWorkflowYaml()
@@ -92,6 +98,7 @@ class AndroidStudioExporter(private val context: Context) {
                     }
                 }
             }
+            onProgress(1.0f)
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
