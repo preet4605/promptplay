@@ -77,7 +77,7 @@
     },
     {
         "merged": "com.promptplay.app-release-56:/layout_splash_screen_view.xml.flat",
-        "source": "com.promptplay.app-core-splashscreen-1.0.1-39:/layout/splash_screen_view.xml"
+        "source": "com.promptplay.app-core-splashscreen-1.0.1-38:/layout/splash_screen_view.xml"
     },
     {
         "merged": "com.promptplay.app-release-56:/drawable-hdpi-v4_notification_bg_normal_pressed.9.png.flat",
@@ -201,7 +201,7 @@
     },
     {
         "merged": "com.promptplay.app-release-56:/drawable_icon_background.xml.flat",
-        "source": "com.promptplay.app-core-splashscreen-1.0.1-39:/drawable/icon_background.xml"
+        "source": "com.promptplay.app-core-splashscreen-1.0.1-38:/drawable/icon_background.xml"
     },
     {
         "merged": "com.promptplay.app-release-56:/drawable-mdpi-v4_ic_call_decline_low.png.flat",
@@ -277,7 +277,7 @@
     },
     {
         "merged": "com.promptplay.app-release-56:/drawable-v23_compat_splash_screen_no_icon_background.xml.flat",
-        "source": "com.promptplay.app-core-splashscreen-1.0.1-39:/drawable-v23/compat_splash_screen_no_icon_background.xml"
+        "source": "com.promptplay.app-core-splashscreen-1.0.1-38:/drawable-v23/compat_splash_screen_no_icon_background.xml"
     },
     {
         "merged": "com.promptplay.app-release-56:/drawable-ldpi-v4_ic_call_answer_video.png.flat",
@@ -337,7 +337,7 @@
     },
     {
         "merged": "com.promptplay.app-release-56:/drawable-v23_compat_splash_screen.xml.flat",
-        "source": "com.promptplay.app-core-splashscreen-1.0.1-39:/drawable-v23/compat_splash_screen.xml"
+        "source": "com.promptplay.app-core-splashscreen-1.0.1-38:/drawable-v23/compat_splash_screen.xml"
     },
     {
         "merged": "com.promptplay.app-release-56:/drawable-hdpi-v4_ic_call_answer.png.flat",

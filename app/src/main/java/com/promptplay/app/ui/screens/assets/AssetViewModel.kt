@@ -3,9 +3,10 @@ package com.promptplay.app.ui.screens.assets
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.promptplay.app.data.assets.VariantImageGenerator
 import com.promptplay.app.domain.model.AssetType
 import com.promptplay.app.domain.model.GeneratedAsset
-import kotlinx.coroutines.delay
+import com.promptplay.app.domain.model.Variant
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -20,7 +21,10 @@ data class AssetUiState(
     val deletedAssetMessage: String? = null
 )
 
-class AssetViewModel : ViewModel() {
+class AssetViewModel(
+    private val sessionManager: com.promptplay.app.domain.session.GameDesignSessionManager,
+    private val variantImageGenerator: VariantImageGenerator
+) : ViewModel() {
     private val _assets = MutableStateFlow<Map<AssetType, List<GeneratedAsset>>>(emptyMap())
     private val _selectedTab = MutableStateFlow(AssetType.IMAGE)
     private val _previewAsset = MutableStateFlow<GeneratedAsset?>(null)
@@ -63,24 +67,24 @@ class AssetViewModel : ViewModel() {
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AssetUiState())
 
     init {
-        loadDummyAssets()
+        loadSessionAssets()
     }
 
-    private fun loadDummyAssets() {
-        val dummyImages = listOf(
-            GeneratedAsset(id = UUID.randomUUID().toString(), type = AssetType.IMAGE, localPath = "path1", prompt = "A magic forest", dimensions = "1024x1024", sizeBytes = 1048576),
-            GeneratedAsset(id = UUID.randomUUID().toString(), type = AssetType.IMAGE, localPath = "path2", prompt = "A red dragon", dimensions = "512x512", sizeBytes = 256000)
-        )
-        val dummyAudio = listOf(
-            GeneratedAsset(id = UUID.randomUUID().toString(), type = AssetType.AUDIO, localPath = "audio1", prompt = "Epic background music", sizeBytes = 4096000)
-        )
+    private fun loadSessionAssets() {
+        val sessionAssets = sessionManager.session.value.generatedAssets
+        val currentAssets = mutableMapOf<AssetType, List<GeneratedAsset>>()
         
-        _assets.value = mapOf(
-            AssetType.IMAGE to dummyImages,
-            AssetType.AUDIO to dummyAudio,
-            AssetType.MODEL_3D to emptyList(),
-            AssetType.SCRIPT to emptyList()
-        )
+        AssetType.entries.forEach { type ->
+            val list = sessionAssets.values.flatten().filter { it.type == type }
+            currentAssets[type] = list
+        }
+        
+        _assets.value = currentAssets
+    }
+
+    private fun saveAssetsToSession() {
+        val flatAssets = _assets.value.values.flatten()
+        sessionManager.setGeneratedAssets("assets", flatAssets)
     }
 
     fun selectTab(tab: AssetType) {
@@ -107,6 +111,7 @@ class AssetViewModel : ViewModel() {
         list.remove(asset)
         current[asset.type] = list
         _assets.value = current
+        saveAssetsToSession()
         
         if (_previewAsset.value == asset) {
             _previewAsset.value = null
@@ -123,6 +128,7 @@ class AssetViewModel : ViewModel() {
         list.add(asset)
         current[asset.type] = list
         _assets.value = current
+        saveAssetsToSession()
         lastDeletedAsset = null
         _deletedAssetMessage.value = null
     }
@@ -133,22 +139,52 @@ class AssetViewModel : ViewModel() {
 
     fun startReplaceAsset(asset: GeneratedAsset) {
         _assetToReplace.value = asset
-        _replacementVariants.value = List(4) {
+
+        // Build placeholder stubs so the UI shows a loading state immediately
+        val variantCount = 4
+        val variantIds = List(variantCount) { UUID.randomUUID().toString() }
+        _replacementVariants.value = variantIds.mapIndexed { index, id ->
             GeneratedAsset(
-                id = UUID.randomUUID().toString(),
+                id = id,
                 type = asset.type,
-                localPath = "", 
-                prompt = "Variant ${it + 1} of ${asset.prompt ?: "asset"}",
+                localPath = "",
+                prompt = "Variant ${index + 1} of ${asset.prompt ?: "asset"}",
                 isGenerating = true
             )
         }
-        
+
         viewModelScope.launch {
-            delay(2000) 
-            val updatedVariants = _replacementVariants.value.mapIndexed { index, variant ->
-                variant.copy(isGenerating = false, localPath = "variant_path_$index", dimensions = asset.dimensions, sizeBytes = asset.sizeBytes)
+            // Build Variant descriptors for the generator
+            val basePrompt = asset.prompt ?: "game asset"
+            val variantSpecs = variantIds.mapIndexed { index, id ->
+                Variant(
+                    id = id,
+                    name = "Variant ${index + 1}",
+                    prompt = "$basePrompt, variation ${index + 1}, high quality"
+                )
             }
-            _replacementVariants.value = updatedVariants
+
+            val result = variantImageGenerator.generateParallel(variantSpecs)
+            val generatedAssets = result.getOrNull()
+
+            if (generatedAssets != null) {
+                // Map generated assets back, preserving metadata from the original asset
+                val updatedVariants = generatedAssets.map { generated ->
+                    generated.copy(
+                        type = asset.type,
+                        isGenerating = false,
+                        dimensions = asset.dimensions,
+                        sizeBytes = asset.sizeBytes
+                    )
+                }
+                _replacementVariants.value = updatedVariants
+            } else {
+                // On failure, mark all placeholders as done (caller can inspect localPath == "")
+                _replacementVariants.value = _replacementVariants.value.map { v ->
+                    v.copy(isGenerating = false)
+                }
+                android.util.Log.e("AssetViewModel", "Variant generation failed", result.exceptionOrNull())
+            }
         }
     }
 
@@ -164,6 +200,7 @@ class AssetViewModel : ViewModel() {
         }
         current[toReplace.type] = list
         _assets.value = current
+        saveAssetsToSession()
         
         closePreview()
     }
@@ -182,5 +219,6 @@ class AssetViewModel : ViewModel() {
         list.add(newAsset)
         current[type] = list
         _assets.value = current
+        saveAssetsToSession()
     }
 }

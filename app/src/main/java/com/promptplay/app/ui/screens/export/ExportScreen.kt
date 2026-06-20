@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -32,10 +33,8 @@ fun ExportScreen(
     modifier: Modifier = Modifier,
     viewModel: ExportViewModel = viewModel()
 ) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    // For demonstration, use a temporary folder for export
-    val gameFolder = remember { File(context.cacheDir, "game_$sessionId").apply { mkdirs() } }
     val outputZipFile = remember { File(context.cacheDir, "export_$sessionId.zip") }
 
     Scaffold(
@@ -60,7 +59,7 @@ fun ExportScreen(
             )
             
             Text(
-                text = "Estimated size: ${viewModel.estimatedSize.collectAsState().value}",
+                text = "Estimated size: ${viewModel.estimatedSize.collectAsStateWithLifecycle().value}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -70,7 +69,7 @@ fun ExportScreen(
                 title = "Save ZIP",
                 description = "Save the complete Android Studio project as a ZIP file.",
                 icon = { Icon(Icons.Default.ArrowDropDown, contentDescription = "Save ZIP") },
-                onClick = { viewModel.exportSave(gameFolder, outputZipFile, context) },
+                onClick = { viewModel.exportSave(sessionId, outputZipFile) },
                 isLoading = state is ExportState.InProgress && (state as ExportState.InProgress).type == ExportType.SAVE
             )
             
@@ -79,7 +78,7 @@ fun ExportScreen(
                 title = "Share",
                 description = "Share the ZIP file via Android Sharesheet.",
                 icon = { Icon(Icons.Default.Share, contentDescription = "Share") },
-                onClick = { viewModel.exportShare(gameFolder, outputZipFile, context) },
+                onClick = { viewModel.exportShare(sessionId, outputZipFile) },
                 isLoading = state is ExportState.InProgress && (state as ExportState.InProgress).type == ExportType.SHARE
             )
 
@@ -88,7 +87,7 @@ fun ExportScreen(
                 title = "Export to Android Studio",
                 description = "Export directly for Android Studio.",
                 icon = { Icon(Icons.Default.Settings, contentDescription = "Export to Android Studio") },
-                onClick = { viewModel.exportAndroidStudio(gameFolder, outputZipFile, context) },
+                onClick = { viewModel.exportAndroidStudio(sessionId, outputZipFile) },
                 isLoading = state is ExportState.InProgress && (state as ExportState.InProgress).type == ExportType.ANDROID_STUDIO
             )
 
@@ -101,7 +100,7 @@ fun ExportScreen(
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     val clip = ClipData.newPlainText("GitHub Actions Workflow", GitHubActionsExporter.generateWorkflowYaml())
                     clipboard.setPrimaryClip(clip)
-                    viewModel.copyGitHubActions(context)
+                    viewModel.copyGitHubActions()
                 },
                 isLoading = false
             )
@@ -146,7 +145,7 @@ fun ExportScreen(
                                 ExportType.SAVE, ExportType.ANDROID_STUDIO -> {
                                     Button(onClick = {
                                         currentState.file?.let { file ->
-                                            shareFile(context, file)
+                                            openFile(context, file)
                                         }
                                     }) {
                                         Text("Open File")
@@ -225,4 +224,13 @@ private fun shareFile(context: Context, file: File) {
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     context.startActivity(Intent.createChooser(intent, "Share Project"))
+}
+
+private fun openFile(context: Context, file: File) {
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+    val intent = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, "application/zip")
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    context.startActivity(Intent.createChooser(intent, "Open Project"))
 }

@@ -24,12 +24,22 @@ class Scene2D {
     fun findEntity(id: String): Entity2D? {
         // BFS to find entity
         val queue = ArrayDeque<Entity2D>()
-        queue.addAll(entities)
+        val visited = HashSet<String>()
+        
+        entities.forEach {
+            if (visited.add(it.id)) {
+                queue.add(it)
+            }
+        }
 
         while (queue.isNotEmpty()) {
             val curr = queue.removeFirst()
             if (curr.id == id) return curr
-            queue.addAll(curr.children)
+            curr.children.forEach { child ->
+                if (visited.add(child.id)) {
+                    queue.add(child)
+                }
+            }
         }
         return null
     }

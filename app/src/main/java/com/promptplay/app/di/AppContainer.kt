@@ -59,7 +59,7 @@ class AppContainer(private val context: Context) {
             XAiProvider(httpEngine) { userKeyStore.getKey("xAI") },
             UpstageProvider(httpEngine) { userKeyStore.getKey("Upstage") },
             Ai21Provider(httpEngine) { userKeyStore.getKey("AI21") },
-            CloudflareProvider(httpEngine) { userKeyStore.getKey("Cloudflare") },
+            CloudflareProvider(httpEngine, accountId = userKeyStore.getKey("CloudflareAccountId") ?: "") { userKeyStore.getKey("Cloudflare") },
             OpenRouterProvider(httpEngine) { userKeyStore.getKey("OpenRouter") },
             HuggingFaceProvider(httpEngine) { userKeyStore.getKey("HuggingFace") },
             OllamaCloudProvider(httpEngine) { userKeyStore.getKey("Ollama Cloud") },
@@ -67,6 +67,7 @@ class AppContainer(private val context: Context) {
             AgnesAIProvider(httpEngine) { userKeyStore.getKey("Agnes AI") },
             RekaProvider(httpEngine) { userKeyStore.getKey("Reka") },
             GeminiProvider(httpEngine) { userKeyStore.getKey("Google (Gemini)") },
+            VoyageProvider(httpEngine) { userKeyStore.getKey("Voyage AI") },
             OvhAiProvider(httpEngine) { null },
             KiloGatewayProvider(httpEngine) { null },
             LLM7Provider(httpEngine),
@@ -96,7 +97,7 @@ class AppContainer(private val context: Context) {
     val imageGenerator: ImageGenerator = huggingFaceImageGenerator
     val variantImageGenerator = VariantImageGenerator(imageGenerator, assetCache)
     
-    val huggingFace3DGenerator = HuggingFace3DGenerator(httpClient, "")
+    val huggingFace3DGenerator = HuggingFace3DGenerator(httpClient, userKeyStore.getKey("HuggingFace") ?: "")
     
     val templateRepository = TemplateRepository(context)
     
@@ -107,4 +108,10 @@ class AppContainer(private val context: Context) {
     )
     
     val gameDesignSessionManager = GameDesignSessionManager()
+
+    /** Release system resources. Must be called when the application is terminating. */
+    fun destroy() {
+        networkMonitor.destroy()
+        httpClient.close()
+    }
 }

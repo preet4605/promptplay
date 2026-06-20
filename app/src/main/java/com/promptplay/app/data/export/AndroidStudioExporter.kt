@@ -21,10 +21,11 @@ class AndroidStudioExporter(private val context: Context) {
         outputZipFile: File,
         onProgress: suspend (Float) -> Unit = {}
     ): Result<Unit> = withContext(Dispatchers.IO) {
+        val tempFile = File(outputZipFile.parentFile, "${outputZipFile.name}.tmp")
         try {
             onProgress(0.1f)
             outputZipFile.parentFile?.mkdirs()
-            ZipOutputStream(FileOutputStream(outputZipFile)).use { zos ->
+            ZipOutputStream(FileOutputStream(tempFile)).use { zos ->
                 // Phase 1: Copy export-template/ from assets
                 val assetManager = context.assets
                 val templateRoot = "export-template"
@@ -35,11 +36,15 @@ class AndroidStudioExporter(private val context: Context) {
                         // It's a file (assetManager.list returns empty for files)
                         val relativePath = path.substringAfter("$templateRoot/")
                         if (relativePath.isNotEmpty() && path != templateRoot) {
-                            zos.putNextEntry(ZipEntry(relativePath))
-                            assetManager.open(path).use { inputStream ->
-                                inputStream.copyTo(zos)
+                            try {
+                                assetManager.open(path).use { inputStream ->
+                                    zos.putNextEntry(ZipEntry(relativePath))
+                                    inputStream.copyTo(zos)
+                                    zos.closeEntry()
+                                }
+                            } catch (e: Exception) {
+                                // Path is a directory (or empty directory), do not open as file
                             }
-                            zos.closeEntry()
                         }
                     } else {
                         // It's a directory
@@ -98,9 +103,18 @@ class AndroidStudioExporter(private val context: Context) {
                     }
                 }
             }
+            if (outputZipFile.exists()) {
+                outputZipFile.delete()
+            }
+            if (!tempFile.renameTo(outputZipFile)) {
+                throw java.io.IOException("Failed to rename temporary export file to target")
+            }
             onProgress(1.0f)
             Result.success(Unit)
         } catch (e: Exception) {
+            if (tempFile.exists()) {
+                tempFile.delete()
+            }
             Result.failure(e)
         }
     }

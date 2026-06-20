@@ -11,7 +11,6 @@ import io.ktor.client.statement.readRawBytes
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import java.net.URLEncoder
 import java.util.UUID
 
@@ -20,15 +19,22 @@ class PollinationsImageGenerator(
     private val assetCache: AssetCache
 ) : ImageGenerator {
 
-    override suspend fun generate(variants: List<Variant>): Result<List<GeneratedAsset>> = coroutineScope {
-        try {
-            val deferredAssets = variants.map { variant ->
-                async {
-                    val result = generateSingle(variant.prompt, variant.seed)
-                    result.getOrThrow()
-                }
+    override suspend fun generate(variants: List<Variant>): Result<List<GeneratedAsset>> {
+        return try {
+            val results: List<GeneratedAsset?> = kotlinx.coroutines.supervisorScope {
+                variants.map { variant ->
+                    async {
+                        try {
+                            val result = generateSingle(variant.prompt, variant.seed)
+                            result.getOrNull()
+                        } catch (e: Exception) {
+                            println("PollinationsImageGenerator: failed to generate asset for prompt '${variant.prompt}': ${e.message}")
+                            null
+                        }
+                    }
+                }.awaitAll()
             }
-            Result.success(deferredAssets.awaitAll())
+            Result.success(results.filterNotNull())
         } catch (e: Exception) {
             Result.failure(e)
         }

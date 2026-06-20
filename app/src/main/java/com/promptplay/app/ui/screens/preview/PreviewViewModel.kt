@@ -21,7 +21,9 @@ data class PreviewUiState(
     val restartTrigger: Int = 0
 )
 
-class PreviewViewModel : ViewModel() {
+class PreviewViewModel(
+    val sessionManager: com.promptplay.app.domain.session.GameDesignSessionManager
+) : ViewModel() {
     private val _uiState = MutableStateFlow(PreviewUiState())
     val uiState: StateFlow<PreviewUiState> = _uiState.asStateFlow()
 

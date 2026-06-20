@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -12,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -55,18 +55,15 @@ fun Game2DRenderer(
         }
     }
 
-    DisposableEffect(Unit) {
-        onDispose {
-            scene.bitmaps.clear()
-        }
-    }
-
     LaunchedEffect(scene, isPaused, lifecyclePaused) {
         var lastFrameTime = System.nanoTime()
         while (isActive) {
             withFrameNanos { frameTime ->
                 val dtNanos = frameTime - lastFrameTime
-                val dtSeconds = dtNanos / 1_000_000_000f
+                var dtSeconds = dtNanos / 1_000_000_000f
+                if (dtSeconds > 0.1f) {
+                    dtSeconds = 0.016f
+                }
                 lastFrameTime = frameTime
 
                 // Calculate FPS

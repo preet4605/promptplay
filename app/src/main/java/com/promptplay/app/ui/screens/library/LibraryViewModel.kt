@@ -29,6 +29,7 @@ class LibraryViewModel(
     private val _deletedProjects = MutableStateFlow<Set<String>>(emptySet())
     private val _isLoading = MutableStateFlow(false)
     private val _error = MutableStateFlow<String?>(null)
+    private val deleteJobs = mutableMapOf<String, kotlinx.coroutines.Job>()
 
     val uiState: StateFlow<LibraryUiState> = combine(
         combine(_allProjects, _searchQuery, _sortMode) { all, query, sort -> Triple(all, query, sort) },
@@ -108,18 +109,38 @@ class LibraryViewModel(
 
     fun tempDeleteProject(projectId: String) {
         _deletedProjects.value += projectId
+        deleteJobs[projectId]?.cancel()
+        deleteJobs[projectId] = viewModelScope.launch {
+            kotlinx.coroutines.delay(4000L)
+            commitDelete(projectId)
+        }
     }
 
     fun undoDelete(projectId: String) {
+        deleteJobs[projectId]?.cancel()
+        deleteJobs.remove(projectId)
         _deletedProjects.value -= projectId
     }
 
     fun commitDelete(projectId: String) {
+        deleteJobs[projectId]?.cancel()
+        deleteJobs.remove(projectId)
         viewModelScope.launch {
             projectRepository.deleteProject(projectId)
             _allProjects.value = _allProjects.value.filter { it.id != projectId }
             _deletedProjects.value -= projectId
         }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        deleteJobs.forEach { (projectId, job) ->
+            job.cancel()
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                projectRepository.deleteProject(projectId)
+            }
+        }
+        deleteJobs.clear()
     }
 
     fun clearError() {

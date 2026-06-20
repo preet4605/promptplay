@@ -21,7 +21,10 @@ sealed class ExportState {
     data class Error(val type: ExportType, val error: String) : ExportState()
 }
 
-class ExportViewModel : ViewModel() {
+class ExportViewModel(
+    private val projectRepository: com.promptplay.app.domain.repository.ProjectRepository,
+    private val applicationContext: android.content.Context
+) : ViewModel() {
     private val _state = MutableStateFlow<ExportState>(ExportState.Idle)
     val state: StateFlow<ExportState> = _state.asStateFlow()
 
@@ -32,10 +35,16 @@ class ExportViewModel : ViewModel() {
         _state.value = ExportState.Idle
     }
 
-    fun exportSave(gameFolder: File, outputFile: File, context: Context) {
+    fun exportSave(sessionId: String, outputFile: File) {
         viewModelScope.launch {
             _state.value = ExportState.InProgress(ExportType.SAVE, 0f, "Preparing to save...")
-            val exporter = AndroidStudioExporter(context)
+            val projectResult = projectRepository.loadProject(sessionId)
+            val gameFolder = projectResult.map { it.workingDirectory }.getOrNull()
+            if (gameFolder == null || !gameFolder.exists() || !gameFolder.isDirectory) {
+                _state.value = ExportState.Error(ExportType.SAVE, "Project folder not found")
+                return@launch
+            }
+            val exporter = AndroidStudioExporter(applicationContext)
             val result = exporter.exportProject(gameFolder, outputFile) { progress ->
                 _state.value = ExportState.InProgress(ExportType.SAVE, progress, "Saving...")
             }
@@ -47,10 +56,16 @@ class ExportViewModel : ViewModel() {
         }
     }
 
-    fun exportShare(gameFolder: File, outputFile: File, context: Context) {
+    fun exportShare(sessionId: String, outputFile: File) {
         viewModelScope.launch {
             _state.value = ExportState.InProgress(ExportType.SHARE, 0f, "Preparing to share...")
-            val exporter = AndroidStudioExporter(context)
+            val projectResult = projectRepository.loadProject(sessionId)
+            val gameFolder = projectResult.map { it.workingDirectory }.getOrNull()
+            if (gameFolder == null || !gameFolder.exists() || !gameFolder.isDirectory) {
+                _state.value = ExportState.Error(ExportType.SHARE, "Project folder not found")
+                return@launch
+            }
+            val exporter = AndroidStudioExporter(applicationContext)
             val result = exporter.exportProject(gameFolder, outputFile) { progress ->
                 _state.value = ExportState.InProgress(ExportType.SHARE, progress, "Packaging...")
             }
@@ -62,10 +77,16 @@ class ExportViewModel : ViewModel() {
         }
     }
 
-    fun exportAndroidStudio(gameFolder: File, outputFile: File, context: Context) {
+    fun exportAndroidStudio(sessionId: String, outputFile: File) {
         viewModelScope.launch {
             _state.value = ExportState.InProgress(ExportType.ANDROID_STUDIO, 0f, "Exporting to Android Studio...")
-            val exporter = AndroidStudioExporter(context)
+            val projectResult = projectRepository.loadProject(sessionId)
+            val gameFolder = projectResult.map { it.workingDirectory }.getOrNull()
+            if (gameFolder == null || !gameFolder.exists() || !gameFolder.isDirectory) {
+                _state.value = ExportState.Error(ExportType.ANDROID_STUDIO, "Project folder not found")
+                return@launch
+            }
+            val exporter = AndroidStudioExporter(applicationContext)
             val result = exporter.exportProject(gameFolder, outputFile) { progress ->
                 _state.value = ExportState.InProgress(ExportType.ANDROID_STUDIO, progress, "Exporting...")
             }
@@ -77,7 +98,7 @@ class ExportViewModel : ViewModel() {
         }
     }
 
-    fun copyGitHubActions(context: Context) {
+    fun copyGitHubActions() {
         _state.value = ExportState.Success(ExportType.GITHUB_ACTIONS, null, "GitHub Actions workflow copied to clipboard.")
     }
 }

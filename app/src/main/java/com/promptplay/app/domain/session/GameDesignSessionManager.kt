@@ -7,6 +7,7 @@ import com.promptplay.app.domain.model.GameManifest
 import com.promptplay.app.domain.model.GamePlan
 import com.promptplay.app.domain.model.GameInfo
 import com.promptplay.app.domain.model.AssetRef
+import com.promptplay.app.domain.model.GeneratedAsset
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,12 +30,15 @@ class GameDesignSessionManager(
     private val _state = MutableStateFlow(if (initialSession.gamePlan == null) SessionState.PLANNING else SessionState.SELECTING)
     val state: StateFlow<SessionState> = _state.asStateFlow()
 
-    fun startNew(prompt: String) {
-        _session.value = GameDesignSession(userPrompt = prompt)
+    fun startNew(prompt: String): String {
+        val newSession = GameDesignSession(userPrompt = prompt)
+        _session.value = newSession
         _state.value = SessionState.PLANNING
+        return newSession.id
     }
 
     fun setPlan(plan: GamePlan, firstStage: DesignStage) {
+        // require removed because GamePlan doesn't have stages property
         _session.update { 
             it.copy(
                 gamePlan = plan,
@@ -65,9 +69,12 @@ class GameDesignSessionManager(
             if (newStage != null && !stages.any { it.name == newStage.name }) {
                 stages.add(newStage)
             }
+            val nextIndex = current.currentStageIndex + 1
+            // Bounds check: do not advance past the last stage
+            if (nextIndex > stages.size) return@update current
             current.copy(
                 stages = stages,
-                currentStageIndex = current.currentStageIndex + 1
+                currentStageIndex = nextIndex
             )
         }
         _state.value = SessionState.SELECTING
@@ -87,9 +94,10 @@ class GameDesignSessionManager(
     fun reRollStage(newStage: DesignStage) {
         _session.update { current ->
             val stages = current.stages.toMutableList()
-            if (current.currentStageIndex < stages.size) {
-                stages[current.currentStageIndex] = newStage
-            }
+            val index = current.currentStageIndex
+            // Bounds check: guard against negative or out-of-range stage index
+            if (index < 0 || index >= stages.size) return@update current
+            stages[index] = newStage
             current.copy(stages = stages)
         }
         _state.value = SessionState.SELECTING
@@ -105,6 +113,14 @@ class GameDesignSessionManager(
     
     fun setExporting() {
         _state.value = SessionState.EXPORT
+    }
+
+    fun setGeneratedAssets(stageName: String, assets: List<GeneratedAsset>) {
+        _session.update { current ->
+            val newAssets = current.generatedAssets.toMutableMap()
+            newAssets[stageName] = assets
+            current.copy(generatedAssets = newAssets)
+        }
     }
 
     fun toManifest(): Result<GameManifest> {

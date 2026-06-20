@@ -1,5 +1,9 @@
 package com.promptplay.app.runtime.two
 
+// TODO: Integrate ParticleSystem into the game engine.
+//  Currently unused — planned to be wired through QuickJsEngine.spawnParticles()
+//  via a constructor-injected reference or an event bus. See QuickJsEngine.kt line ~169.
+
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 

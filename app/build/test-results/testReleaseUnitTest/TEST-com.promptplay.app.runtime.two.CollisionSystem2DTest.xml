@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.promptplay.app.runtime.two.CollisionSystem2DTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-06-19T12:41:37" hostname="localhost" time="0.004">
-  <properties/>
-  <testcase name="test non-overlapping entities do not collide" classname="com.promptplay.app.runtime.two.CollisionSystem2DTest" time="0.003"/>
-  <testcase name="test solid collision resolves overlap" classname="com.promptplay.app.runtime.two.CollisionSystem2DTest" time="0.001"/>
-  <testcase name="test trigger collision fires event" classname="com.promptplay.app.runtime.two.CollisionSystem2DTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

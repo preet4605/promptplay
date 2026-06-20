@@ -149,7 +149,6 @@ id async
 id blocking
 id chronometer
 id coil3_request_manager
-id coil_request_manager
 id compose_view_saveable_id_tag
 id consume_window_insets_tag
 id dialog_button

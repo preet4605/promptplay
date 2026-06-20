@@ -32,12 +32,25 @@ class ProviderManager(
         var lastException: Throwable? = null
 
         val enabledProviders = providers.filter { provider ->
-            !provider.config.needsKey || !keyStore.getKey(provider.config.name).isNullOrBlank()
+            if (!provider.config.needsKey) {
+                val toggleKey = "${provider.config.name.replace(" ", "")}Toggle"
+                keyStore.getKey(toggleKey)?.toBoolean() ?: true
+            } else {
+                !keyStore.getKey(provider.config.name).isNullOrBlank()
+            }
         }
+
+        val orderString = keyStore.getKey("provider_order") ?: ""
+        val orderList = orderString.split(",").filter { it.isNotBlank() }
 
         val sortedProviders = enabledProviders.sortedByDescending { provider ->
             if (strategy == RoutingStrategy.PRIORITY) {
-                0.0 
+                val idx = orderList.indexOf(provider.config.name)
+                if (idx >= 0) {
+                    (orderList.size - idx).toDouble()
+                } else {
+                    -1.0
+                }
             } else {
                 RoutingScorer.calculateScore(
                     provider.config.name, 

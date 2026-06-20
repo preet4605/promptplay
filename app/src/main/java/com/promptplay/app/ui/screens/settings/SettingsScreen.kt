@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,12 +49,12 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     modifier: Modifier = Modifier
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     
     LaunchedEffect(Unit) {
-        viewModel.calculateAppVersion(context)
-        viewModel.calculateCacheSize(context)
+        viewModel.calculateAppVersion()
+        viewModel.calculateCacheSize()
     }
 
     var isKeylessExpanded by remember { mutableStateOf(true) }
@@ -219,7 +220,7 @@ fun SettingsScreen(
                     .minimumInteractiveComponentSize()
                     .clip(RoundedCornerShape(8.dp))
                     .clickable {
-                        viewModel.clearCache(context)
+                        viewModel.clearCache()
                         Toast.makeText(context, "Cache Cleared", Toast.LENGTH_SHORT).show()
                     }
                     .padding(horizontal = 8.dp, vertical = 4.dp)

@@ -1,0 +1,31 @@
+{
+  "tasks": {
+    "task-1781932034053-elya0g": {
+      "taskId": "task-1781932034053-elya0g",
+      "type": "implementation",
+      "description": "Fix all bugs detailed in bug_report.md",
+      "priority": "normal",
+      "status": "pending",
+      "progress": 0,
+      "assignedTo": [],
+      "tags": [],
+      "createdAt": "2026-06-20T05:07:14.053Z",
+      "startedAt": null,
+      "completedAt": null
+    },
+    "task-1781932097223-wna2v0": {
+      "taskId": "task-1781932097223-wna2v0",
+      "type": "implementation",
+      "description": "Fix all bugs detailed in bug_report.md",
+      "priority": "normal",
+      "status": "pending",
+      "progress": 0,
+      "assignedTo": [],
+      "tags": [],
+      "createdAt": "2026-06-20T05:08:17.223Z",
+      "startedAt": null,
+      "completedAt": null
+    }
+  },
+  "version": "3.0.0"
+}

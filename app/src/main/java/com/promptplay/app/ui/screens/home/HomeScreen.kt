@@ -17,7 +17,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,17 +37,19 @@ import com.promptplay.app.ui.components.PromptPlayPrimaryButton
 @Composable
 fun HomeScreen(
     onNavigateToPrompt: () -> Unit,
+    onNavigateToPreview: (String) -> Unit,
+    onNavigateToSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("PromptPlay", style = MaterialTheme.typography.titleLarge) },
                 actions = {
-                    IconButton(onClick = { /* TODO navigate settings */ }) {
+                    IconButton(onClick = onNavigateToSettings) {
                         Icon(Icons.Default.Settings, contentDescription = "Settings")
                     }
                 },
@@ -90,7 +92,7 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     items(uiState.recentProjects) { project ->
-                        ProjectCard(project)
+                        ProjectCard(project, onClick = { onNavigateToPreview(project.id) })
                     }
                 }
             }
@@ -108,7 +110,7 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 items(uiState.templates) { template ->
-                    TemplateCard(template)
+                    TemplateCard(template, onClick = onNavigateToPrompt)
                 }
             }
         }
@@ -148,9 +150,12 @@ fun EmptyStateIllustration() {
 }
 
 @Composable
-fun ProjectCard(project: ProjectItem) {
+fun ProjectCard(
+    project: ProjectItem,
+    onClick: () -> Unit
+) {
     PromptPlayCard(
-        onClick = { },
+        onClick = onClick,
         modifier = Modifier.width(200.dp).height(120.dp)
     ) {
         Column {
@@ -179,9 +184,9 @@ fun ProjectCard(project: ProjectItem) {
 }
 
 @Composable
-fun TemplateCard(template: TemplateItem) {
+fun TemplateCard(template: TemplateItem, onClick: () -> Unit) {
     PromptPlayCard(
-        onClick = { },
+        onClick = onClick,
         modifier = Modifier.width(160.dp).height(100.dp)
     ) {
         Column {

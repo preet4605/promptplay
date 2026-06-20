@@ -18,8 +18,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.promptplay.app.runtime.three.Game3DRenderer
 
+import java.io.File
+
 @Composable
 fun Preview3DScreen(
+    sessionId: String,
     onBack: () -> Unit,
     onSwitchTo2D: () -> Unit
 ) {
@@ -30,20 +33,33 @@ fun Preview3DScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     
-    val surfaceView = remember { SurfaceView(context) }
+    var glbFile by remember { mutableStateOf<File?>(null) }
+
+    LaunchedEffect(sessionId) {
+        val container = (context.applicationContext as? com.promptplay.app.PromptPlayApplication)?.container
+        if (container != null) {
+            val session = container.gameDesignSessionManager.session.value
+            val modelAsset = session.generatedAssets.values.flatten()
+                .find { it.type == com.promptplay.app.domain.model.AssetType.MODEL_3D }
+            if (modelAsset != null) {
+                glbFile = container.model3DCache.getModel(modelAsset.id)
+            }
+        }
+    }
     
-    DisposableEffect(lifecycleOwner) {
-        val renderer = Game3DRenderer(context, surfaceView)
+    DisposableEffect(lifecycleOwner, glbFile) {
+        val sv = SurfaceView(context)
+        val renderer = Game3DRenderer(context, sv, glbFile)
         lifecycleOwner.lifecycle.addObserver(renderer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(renderer)
-            // Ideally we'd call renderer.onDestroy() manually if needed, but it's bound to lifecycle.
+            renderer.onDestroy(lifecycleOwner)
         }
     }
 
     Box(modifier = Modifier.fillMaxSize().background(Color.DarkGray)) {
         AndroidView(
-            factory = { surfaceView },
+            factory = { ctx -> SurfaceView(ctx) },
             modifier = Modifier
                 .fillMaxSize()
                 .pointerInput(Unit) {

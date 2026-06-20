@@ -39,7 +39,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,12 +65,16 @@ fun VariantScreen(
     onContinue: () -> Unit,
     viewModel: VariantViewModel = viewModel() // Use factory in real app
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
 
     val context = LocalContext.current
-    val application = context.applicationContext as PromptPlayApplication
-    val isOnline by application.container.networkMonitor.isOnline.collectAsState()
+    val application = context.applicationContext as? PromptPlayApplication
+    val isOnline by (application?.container?.networkMonitor?.isOnline ?: kotlinx.coroutines.flow.MutableStateFlow(true)).collectAsStateWithLifecycle()
+
+    LaunchedEffect(stageIndex) {
+        viewModel.initStage(stageIndex)
+    }
 
     Scaffold(
         topBar = {

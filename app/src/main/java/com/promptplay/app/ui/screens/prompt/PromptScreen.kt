@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -42,10 +43,11 @@ import com.promptplay.app.PromptPlayApplication
 @Composable
 fun PromptScreen(
     onNavigateToPlanning: (String?) -> Unit,
+    onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PromptViewModel = viewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     val infiniteTransition = rememberInfiniteTransition(label = "cursorTransition")
     val cursorAlpha by infiniteTransition.animateFloat(
@@ -62,15 +64,15 @@ fun PromptScreen(
     LaunchedEffect(Unit) { chipsVisible = true }
 
     val context = LocalContext.current
-    val application = context.applicationContext as PromptPlayApplication
-    val isOnline by application.container.networkMonitor.isOnline.collectAsState()
+    val application = context.applicationContext as? PromptPlayApplication
+    val isOnline by (application?.container?.networkMonitor?.isOnline ?: kotlinx.coroutines.flow.MutableStateFlow(true)).collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("New Game") },
                 navigationIcon = {
-                    IconButton(onClick = { /* TODO back */ }) {
+                    IconButton(onClick = onNavigateBack) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
                 },

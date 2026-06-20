@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -39,12 +40,14 @@ fun PreviewScreen(
     onNavigateToEditor: (String) -> Unit = {},
     onNavigateToAssets: (String) -> Unit = {},
     onNavigateToExport: (String) -> Unit = {},
+    onNavigateToPreview3D: (String) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: PreviewViewModel = viewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val view = LocalView.current
+    val gameInput = remember { com.promptplay.app.runtime.input.GameInput() }
 
     // Error Toast
     LaunchedEffect(uiState.lastError) {
@@ -86,6 +89,7 @@ fun PreviewScreen(
                 onNavigateToEditor = onNavigateToEditor,
                 onNavigateToAssets = onNavigateToAssets,
                 onNavigateToExport = onNavigateToExport,
+                onNavigateToPreview3D = onNavigateToPreview3D,
                 modifier = Modifier
             )
         },
@@ -100,7 +104,12 @@ fun PreviewScreen(
                 .background(Color.DarkGray)
                 .pointerInput(Unit) {
                     detectTapGestures(
-                        onDoubleTap = { viewModel.togglePlayPause() }
+                        onDoubleTap = { viewModel.togglePlayPause() },
+                        onPress = { offset ->
+                            gameInput.setTouchState(true, offset.x, offset.y)
+                            tryAwaitRelease()
+                            gameInput.setTouchState(false, offset.x, offset.y)
+                        }
                     )
                 }
                 .pointerInput(Unit) {
@@ -122,7 +131,53 @@ fun PreviewScreen(
                     )
                 }
         ) {
-            val dummyScene = remember { com.promptplay.app.runtime.two.Scene2D() }
+            val dummyScene = remember(uiState.restartTrigger) {
+                val manifestResult = viewModel.sessionManager.toManifest()
+                val manifest = manifestResult.getOrNull()
+                if (manifest != null) {
+                    val obstacleEntity = com.promptplay.app.domain.model.EntityData(
+                        id = "ground",
+                        type = "obstacle",
+                        x = 400f,
+                        y = 600f,
+                        width = 800f,
+                        height = 100f
+                    )
+                    val characterChoice = viewModel.sessionManager.session.value.choices.find { it.stageName == "character_design" }
+                    val characterAssetId = characterChoice?.variantId ?: "char_1"
+                    val playerEntity = com.promptplay.app.domain.model.EntityData(
+                        id = "bird",
+                        type = "player",
+                        x = 200f,
+                        y = 300f,
+                        width = 60f,
+                        height = 60f,
+                        assetId = characterAssetId
+                    )
+                    val updatedManifest = manifest.copy(
+                        entities = listOf(playerEntity, obstacleEntity)
+                    )
+                    com.promptplay.app.runtime.two.SceneLoader.loadFromManifest(updatedManifest)
+                } else {
+                    com.promptplay.app.runtime.two.Scene2D()
+                }
+            }
+
+            val quickJsEngine = remember(uiState.restartTrigger) {
+                com.promptplay.app.runtime.script.QuickJsEngine(
+                    scene = dummyScene,
+                    gameInput = gameInput
+                )
+            }
+
+            DisposableEffect(quickJsEngine) {
+                val scriptAsset = viewModel.sessionManager.session.value.generatedAssets["script"]?.firstOrNull()
+                val scriptCode = scriptAsset?.prompt ?: "/* Fallback script */"
+                quickJsEngine.start(scriptCode)
+                onDispose {
+                    quickJsEngine.stop()
+                }
+            }
 
             val isPerformanceMode = com.promptplay.app.ui.theme.LocalPerformanceMode.current
             val blurRadius by animateDpAsState(targetValue = if (!uiState.isPlaying && !isPerformanceMode) 16.dp else 0.dp)
@@ -136,6 +191,9 @@ fun PreviewScreen(
                 isPaused = !uiState.isPlaying,
                 onFpsUpdated = { fps -> viewModel.updateStats(fps, uiState.entityCount) },
                 onEntityCountUpdated = { count -> viewModel.updateStats(uiState.fps, count) },
+                onUpdate = { dt ->
+                    quickJsEngine.update(dt)
+                },
                 modifier = Modifier
                     .fillMaxSize()
                     .let { if (blurRadius > 0.dp) it.blur(blurRadius) else it }
@@ -194,6 +252,7 @@ fun ToolsPanel(
     onNavigateToEditor: (String) -> Unit,
     onNavigateToAssets: (String) -> Unit,
     onNavigateToExport: (String) -> Unit,
+    onNavigateToPreview3D: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -243,6 +302,10 @@ fun ToolsPanel(
 
                 IconButton(onClick = { viewModel.toggleDebugMode() }) {
                     Icon(Icons.Default.Build, contentDescription = "Debug", tint = if (uiState.isDebugMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                }
+
+                IconButton(onClick = { onNavigateToPreview3D(sessionId) }) {
+                    Text("3D", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
                 }
 
                 IconButton(onClick = { onNavigateToExport(sessionId) }) {

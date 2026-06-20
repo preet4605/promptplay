@@ -19,6 +19,7 @@ object CooldownManager {
         return true
     }
 
+    @Synchronized
     fun recordRateLimit(provider: String, model: String, exception: Throwable? = null) {
         val key = ProviderModelKey(provider, model)
         val currentState = cooldowns[key]

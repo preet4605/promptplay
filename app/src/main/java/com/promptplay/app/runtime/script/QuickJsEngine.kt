@@ -2,8 +2,14 @@ package com.promptplay.app.runtime.script
 
 import com.promptplay.app.runtime.two.Scene2D
 import com.squareup.duktape.Duktape
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+
+class ScriptTimeoutException(message: String) : Exception(message)
 
 interface GameApiBindings {
     fun findEntity(id: String): Boolean
@@ -77,6 +83,9 @@ class QuickJsEngine(
         
         try {
             duktape?.evaluate(script)
+        } catch (e: TimeoutCancellationException) {
+            logError("Script parse/init timed out after 5 seconds")
+            throw ScriptTimeoutException("Script execution timed out after 5 seconds")
         } catch (e: Exception) {
             logError("Script parse error: \${e.message}")
         }

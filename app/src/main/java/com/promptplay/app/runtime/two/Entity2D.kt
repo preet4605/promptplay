@@ -37,7 +37,11 @@ class Entity2D(
         var wr = 0f
         var ws = 1f
 
+        val visited = HashSet<String>()
         while (true) {
+            if (!visited.add(curr.id)) {
+                break
+            }
             // Very simplified: this assumes parent scale and rotation don't deeply complexify translation for now
             wx += curr.transform.x
             wy += curr.transform.y

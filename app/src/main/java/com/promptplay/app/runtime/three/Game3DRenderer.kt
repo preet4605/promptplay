@@ -55,8 +55,12 @@ class Game3DRenderer(
     
     private var swapChain: com.google.android.filament.SwapChain? = null
     
+    @Volatile
+    private var isRendering = false
+    
     private val frameCallback = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
+            if (!isRendering) return
             choreographer.postFrameCallback(this)
             if (uiHelper.isReadyToRender) {
                 swapChain?.let { chain ->
@@ -145,17 +149,22 @@ class Game3DRenderer(
 
     override fun onResume(owner: LifecycleOwner) {
         super.onResume(owner)
+        isRendering = true
         choreographer.postFrameCallback(frameCallback)
     }
 
     override fun onPause(owner: LifecycleOwner) {
         super.onPause(owner)
+        isRendering = false
         choreographer.removeFrameCallback(frameCallback)
     }
 
     override fun onDestroy(owner: LifecycleOwner) {
         super.onDestroy(owner)
+        isRendering = false
         choreographer.removeFrameCallback(frameCallback)
+        
+        uiHelper.detach()
         
         filamentAsset?.let {
             scene.removeEntities(it.entities)

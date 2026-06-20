@@ -92,6 +92,7 @@ open class OpenAICompatProvider(
                     val retryAfterInt = retryAfterStr?.toIntOrNull()
                     Result.failure(RateLimitException(retryAfterSeconds = retryAfterInt))
                 }
+                HttpStatusCode.RequestTimeout,
                 HttpStatusCode.InternalServerError, HttpStatusCode.ServiceUnavailable, HttpStatusCode.BadGateway, HttpStatusCode.GatewayTimeout -> Result.failure(ServerErrorException())
                 else -> Result.failure(UnknownLlmException("HTTP ${response.status.value}: ${response.status.description}"))
             }

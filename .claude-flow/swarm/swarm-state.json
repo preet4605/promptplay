@@ -1,0 +1,85 @@
+{
+  "swarms": {
+    "swarm-1781929854251-ygwi3a": {
+      "swarmId": "swarm-1781929854251-ygwi3a",
+      "topology": "hierarchical",
+      "maxAgents": 8,
+      "status": "terminated",
+      "agents": [],
+      "tasks": [],
+      "config": {
+        "topology": "hierarchical",
+        "maxAgents": 8,
+        "strategy": "specialized",
+        "communicationProtocol": "message-bus",
+        "autoScaling": true,
+        "consensusMechanism": "majority"
+      },
+      "createdAt": "2026-06-20T04:30:54.251Z",
+      "updatedAt": "2026-06-20T05:08:10.469Z",
+      "pid": 7108,
+      "terminationReason": "host process 7108 exited"
+    },
+    "swarm-1781932090468-nvyht0": {
+      "swarmId": "swarm-1781932090468-nvyht0",
+      "topology": "hierarchical",
+      "maxAgents": 8,
+      "status": "terminated",
+      "agents": [],
+      "tasks": [],
+      "config": {
+        "topology": "hierarchical",
+        "maxAgents": 8,
+        "strategy": "specialized",
+        "communicationProtocol": "message-bus",
+        "autoScaling": true,
+        "consensusMechanism": "majority"
+      },
+      "createdAt": "2026-06-20T05:08:10.468Z",
+      "updatedAt": "2026-06-20T05:08:36.872Z",
+      "pid": 31490,
+      "terminationReason": "host process 31490 exited"
+    },
+    "swarm-1781932116871-fknka3": {
+      "swarmId": "swarm-1781932116871-fknka3",
+      "topology": "hierarchical",
+      "maxAgents": 15,
+      "status": "terminated",
+      "agents": [],
+      "tasks": [],
+      "config": {
+        "topology": "hierarchical",
+        "maxAgents": 15,
+        "strategy": "specialized",
+        "communicationProtocol": "message-bus",
+        "autoScaling": true,
+        "consensusMechanism": "majority"
+      },
+      "createdAt": "2026-06-20T05:08:36.871Z",
+      "updatedAt": "2026-06-20T05:08:43.639Z",
+      "pid": 32638,
+      "terminationReason": "host process 32638 exited"
+    },
+    "swarm-1781932211190-4sznn3": {
+      "swarmId": "swarm-1781932211190-4sznn3",
+      "topology": "hierarchical",
+      "maxAgents": 15,
+      "status": "terminated",
+      "agents": [],
+      "tasks": [],
+      "config": {
+        "topology": "hierarchical",
+        "maxAgents": 15,
+        "strategy": "specialized",
+        "communicationProtocol": "message-bus",
+        "autoScaling": true,
+        "consensusMechanism": "majority"
+      },
+      "createdAt": "2026-06-20T05:10:11.190Z",
+      "updatedAt": "2026-06-20T05:10:18.222Z",
+      "pid": 5919,
+      "terminationReason": "host process 5919 exited"
+    }
+  },
+  "version": "3.0.0"
+}

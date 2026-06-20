@@ -13,17 +13,15 @@ fun Modifier.glassmorphism(
     shape: Shape,
     containerColor: Color = Color(0xFFFFFFFF).copy(alpha = 0.05f),
     borderColor: Color = Color(0xFFFFFFFF).copy(alpha = 0.1f)
-): Modifier = composed {
-    this
-        .background(containerColor, shape)
-        .border(
-            width = 1.dp,
-            brush = Brush.linearGradient(
-                colors = listOf(
-                    borderColor.copy(alpha = borderColor.alpha * 1.5f),
-                    borderColor.copy(alpha = borderColor.alpha * 0.5f)
-                )
-            ),
-            shape = shape
-        )
-}
+): Modifier = this
+    .background(containerColor, shape)
+    .border(
+        width = 1.dp,
+        brush = Brush.linearGradient(
+            colors = listOf(
+                borderColor.copy(alpha = borderColor.alpha * 1.5f),
+                borderColor.copy(alpha = borderColor.alpha * 0.5f)
+            )
+        ),
+        shape = shape
+    )

@@ -37,14 +37,16 @@ class MainActivity : ComponentActivity() {
             val isHighContrastMode = remember { mutableStateOf(prefs.getString("pref_high_contrast_mode", "false")?.toBoolean() ?: false) }
             val isPerformanceMode = remember { mutableStateOf(prefs.getString("pref_performance_mode", "false")?.toBoolean() ?: false) }
 
-            DisposableEffect(prefs) {
-                val listener = SharedPreferences.OnSharedPreferenceChangeListener { sharedPreferences, key ->
+            val listener = remember {
+                SharedPreferences.OnSharedPreferenceChangeListener { sharedPreferences, key ->
                     if (key == "pref_high_contrast_mode") {
                         isHighContrastMode.value = sharedPreferences.getString(key, "false")?.toBoolean() ?: false
                     } else if (key == "pref_performance_mode") {
                         isPerformanceMode.value = sharedPreferences.getString(key, "false")?.toBoolean() ?: false
                     }
                 }
+            }
+            DisposableEffect(prefs, listener) {
                 prefs.registerOnSharedPreferenceChangeListener(listener)
                 onDispose {
                     prefs.unregisterOnSharedPreferenceChangeListener(listener)

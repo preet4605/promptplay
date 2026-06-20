@@ -21,8 +21,8 @@ class SpriteAnimation(
     private var elapsedTime: Float = 0f
     private var isFinished: Boolean = false
 
-    fun play(stateName: String) {
-        if (currentStateName == stateName) return
+    fun play(stateName: String, forceRestart: Boolean = false) {
+        if (currentStateName == stateName && !forceRestart) return
         val state = states[stateName] ?: return
         
         currentStateName = stateName

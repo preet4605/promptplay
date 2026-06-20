@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-06-20T06:22:33.698Z",
+  "projectRoot": "/data/data/com.termux/files/home/projects/promptplay",
+  "structure": {
+    "hasPackageJson": false,
+    "hasTsConfig": false,
+    "hasClaudeConfig": true,
+    "hasClaudeFlow": true
+  },
+  "scannedAt": 1781936553699
+}

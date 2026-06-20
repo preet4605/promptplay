@@ -44,7 +44,7 @@ class Model3DCache(private val cacheDir: File) {
      * Validates loadability by checking GLB magic numbers.
      */
     private fun isValidGlb(file: File): Boolean {
-        if (!file.exists() || file.length() < 12) return false
+        if (!file.exists() || file.length() < 100) return false
         val bytes = ByteArray(4)
         file.inputStream().use { it.read(bytes) }
         // GLB Magic number is "glTF"

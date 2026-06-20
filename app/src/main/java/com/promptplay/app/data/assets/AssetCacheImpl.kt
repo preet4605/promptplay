@@ -50,9 +50,22 @@ class AssetCacheImpl(
         mutex.withLock {
             file.writeBytes(data)
             file.setLastModified(System.currentTimeMillis())
+
+            // Trim inside the same lock so size check + eviction are atomic with the write.
+            val files = cacheDir.listFiles()?.toMutableList() ?: return@withLock
+            var currentSize = files.sumOf { it.length() }
+            if (currentSize > maxCacheSize) {
+                files.sortBy { it.lastModified() }
+                for (f in files) {
+                    if (currentSize <= maxCacheSize) break
+                    val sz = f.length()
+                    if (f.delete()) {
+                        currentSize -= sz
+                    }
+                }
+            }
         }
         
-        trimToSize(maxCacheSize)
         file.absolutePath
     }
 

@@ -24,7 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import com.promptplay.app.util.DebugLogger
 import com.promptplay.app.util.DebugEvent
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.graphics.Color
@@ -55,8 +55,8 @@ fun PromptPlayApp() {
     val currentDestination = navBackStackEntry?.destination
 
     val context = LocalContext.current
-    val application = context.applicationContext as PromptPlayApplication
-    val isOnline by application.container.networkMonitor.isOnline.collectAsState()
+    val application = context.applicationContext as? PromptPlayApplication
+    val isOnline by (application?.container?.networkMonitor?.isOnline ?: kotlinx.coroutines.flow.MutableStateFlow(true)).collectAsStateWithLifecycle()
 
     // Requirements: Bottom navigation visible on Home, Library, Create(Prompt), Settings
     val showBottomNav = currentDestination?.hasRoute(HomeRoute::class) == true ||

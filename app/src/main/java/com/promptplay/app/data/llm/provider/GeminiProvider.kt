@@ -38,7 +38,7 @@ class GeminiProvider(
     }
 
     override val config: ProviderConfig = ProviderConfig(
-        name = "Gemini",
+        name = "Google (Gemini)",
         baseUrl = "https://generativelanguage.googleapis.com/v1beta/models/",
         model = "gemini-2.5-flash"
     )

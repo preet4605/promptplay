@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.promptplay.app.data.assets.ProceduralSfxGeneratorTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-06-19T12:41:35" hostname="localhost" time="0.036">
-  <properties/>
-  <testcase name="generateSingle creates deterministic WAV files" classname="com.promptplay.app.data.assets.ProceduralSfxGeneratorTest" time="0.016"/>
-  <testcase name="generateSingle supports all types" classname="com.promptplay.app.data.assets.ProceduralSfxGeneratorTest" time="0.02"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

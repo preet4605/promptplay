@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.promptplay.app.domain.planner.GamePlannerTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-06-19T16:28:57" hostname="localhost" time="0.058">
-  <properties/>
-  <testcase name="generatePlan returns success on valid JSON" classname="com.promptplay.app.domain.planner.GamePlannerTest" time="0.051"/>
-  <testcase name="generatePlan retries on invalid JSON" classname="com.promptplay.app.domain.planner.GamePlannerTest" time="0.007"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

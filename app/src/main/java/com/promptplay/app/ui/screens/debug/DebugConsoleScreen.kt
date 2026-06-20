@@ -82,8 +82,9 @@ fun DebugConsoleScreen() {
             }
         )
         
-        ScrollableTabRow(selectedTabIndex = 0) {
-            val filters = listOf("All", "LlmCall", "ProviderSwitch", "AssetDownload", "ScriptError", "RuntimeEvent")
+        val filters = remember { listOf("All", "LlmCall", "ProviderSwitch", "AssetDownload", "ScriptError", "RuntimeEvent") }
+        val selectedIndex = remember(filterType) { filters.indexOf(filterType).coerceAtLeast(0) }
+        ScrollableTabRow(selectedTabIndex = selectedIndex) {
             filters.forEachIndexed { index, filter ->
                 Tab(
                     selected = filterType == filter,

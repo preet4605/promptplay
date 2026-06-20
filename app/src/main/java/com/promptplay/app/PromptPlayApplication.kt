@@ -26,4 +26,9 @@ class PromptPlayApplication : Application() {
             defaultHandler?.uncaughtException(thread, throwable)
         }
     }
+
+    override fun onTerminate() {
+        super.onTerminate()
+        container.destroy()
+    }
 }

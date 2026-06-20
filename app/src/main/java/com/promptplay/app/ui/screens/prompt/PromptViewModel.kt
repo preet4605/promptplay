@@ -50,9 +50,9 @@ class PromptViewModel(
         viewModelScope.launch {
             try {
                 com.promptplay.app.util.DebugLogger.log(com.promptplay.app.util.DebugEvent.RuntimeEvent(message = "User tapped Create Game with prompt: ${_uiState.value.promptText}"))
-                sessionManager.startNew(_uiState.value.promptText)
+                val sessionId = sessionManager.startNew(_uiState.value.promptText)
                 _uiState.value = _uiState.value.copy(isLoading = false)
-                onSuccess(UUID.randomUUID().toString())
+                onSuccess(sessionId)
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(isLoading = false)
                 com.promptplay.app.util.DebugLogger.log(com.promptplay.app.util.DebugEvent.ScriptError(message = "Silent failure in PromptViewModel.onCreateGame", throwable = e))

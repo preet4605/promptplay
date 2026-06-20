@@ -46,7 +46,7 @@ class HuggingFaceImageGenerator(
     }
 
     override suspend fun generateSingle(prompt: String, seed: Int): Result<GeneratedAsset> {
-        val token = keyStore.getKey("Hugging Face")
+        val token = keyStore.getKey("HuggingFace")
         if (token.isNullOrBlank()) {
             return fallbackGenerator.generateSingle(prompt, seed)
         }

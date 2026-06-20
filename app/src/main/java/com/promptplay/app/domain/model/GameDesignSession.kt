@@ -42,6 +42,7 @@ data class GeneratedAsset(
 
 @Serializable
 data class GameDesignSession(
+    val id: String = java.util.UUID.randomUUID().toString(),
     val userPrompt: String = "",
     val gamePlan: GamePlan? = null,
     val currentStageIndex: Int = 0,

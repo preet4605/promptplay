@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.promptplay.app.data.assets.ProceduralGeneratorsTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-06-19T16:28:56" hostname="localhost" time="0.013">
-  <properties/>
-  <testcase name="ProceduralShapeGenerator catches exception on unmocked Android framework" classname="com.promptplay.app.data.assets.ProceduralGeneratorsTest" time="0.006"/>
-  <testcase name="ProceduralTextureGenerator catches exception on unmocked Android framework" classname="com.promptplay.app.data.assets.ProceduralGeneratorsTest" time="0.007"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

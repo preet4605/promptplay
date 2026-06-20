@@ -31,28 +31,43 @@ class HuggingFaceProviderTest {
         }
     }
 
+    // Helper to build a standard OpenAI ChatResponse JSON string
+    private fun chatResponseJson(content: String, model: String = "test-model"): String = """
+        {
+          "id": "test",
+          "object": "chat.completion",
+          "created": 1234567890,
+          "model": "$model",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "$content"
+              },
+              "finish_reason": "stop"
+            }
+          ]
+        }
+    """.trimIndent()
+
     @Test
-    fun `chat returns success on 200 OK with array response`() = runTest {
-        val mockResponse = """
-            [
-              {
-                "generated_text": "Hello world!"
-              }
-            ]
-        """.trimIndent()
+    fun `chat returns success on 200 OK with standard ChatResponse`() = runTest {
+        val expectedUrl =
+            "https://api-inference.huggingface.co/models/mistralai/Mixtral-8x7B-Instruct-v0.1/v1/chat/completions"
 
         val mockEngine = MockEngine { request ->
-            assertEquals("https://api-inference.huggingface.co/models/Qwen/Qwen2.5-Coder-32B-Instruct", request.url.toString())
+            assertEquals(expectedUrl, request.url.toString())
             assertEquals("Bearer test-key", request.headers[HttpHeaders.Authorization])
-            
+
             respond(
-                content = mockResponse,
+                content = chatResponseJson("Hello world!"),
                 status = HttpStatusCode.OK,
                 headers = headersOf(HttpHeaders.ContentType, "application/json")
             )
         }
 
-        val provider = HuggingFaceProvider(createHttpClient(mockEngine)) { "test-key" }
+        val provider = HuggingFaceProvider(mockEngine) { "test-key" }
 
         val result = provider.chat(listOf(ChatMessage("user", "Hi")))
 
@@ -61,22 +76,16 @@ class HuggingFaceProviderTest {
     }
 
     @Test
-    fun `chat returns success on 200 OK with object response`() = runTest {
-        val mockResponse = """
-            {
-              "generated_text": "Single object response"
-            }
-        """.trimIndent()
-
+    fun `chat returns success with assistant message content`() = runTest {
         val mockEngine = MockEngine { request ->
             respond(
-                content = mockResponse,
+                content = chatResponseJson("Single object response"),
                 status = HttpStatusCode.OK,
                 headers = headersOf(HttpHeaders.ContentType, "application/json")
             )
         }
 
-        val provider = HuggingFaceProvider(createHttpClient(mockEngine)) { "test-key" }
+        val provider = HuggingFaceProvider(mockEngine) { "test-key" }
 
         val result = provider.chat(listOf(ChatMessage("user", "Hi")))
 
@@ -85,85 +94,52 @@ class HuggingFaceProviderTest {
     }
 
     @Test
-    fun `chat returns success on 200 OK with plain text fallback`() = runTest {
-        val mockResponse = "Just some plain text"
-
+    fun `chat returns success with multi-word content`() = runTest {
         val mockEngine = MockEngine { request ->
             respond(
-                content = mockResponse,
+                content = chatResponseJson("I am awake now"),
                 status = HttpStatusCode.OK,
-                headers = headersOf(HttpHeaders.ContentType, "text/plain")
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
             )
         }
 
-        val provider = HuggingFaceProvider(createHttpClient(mockEngine)) { "test-key" }
-
-        val result = provider.chat(listOf(ChatMessage("user", "Hi")))
-
-        assertTrue(result.isSuccess)
-        assertEquals("Just some plain text", result.getOrNull())
-    }
-
-    @Test
-    fun `chat retries on 503 cold start and then succeeds`() = runTest {
-        var requestCount = 0
-        val mockEngine = MockEngine { request ->
-            requestCount++
-            if (requestCount == 1) {
-                // First request gets 503 cold start
-                respond(
-                    content = """{"error":"Model is loading","estimated_time":0.5}""",
-                    status = HttpStatusCode.ServiceUnavailable,
-                    headers = headersOf(HttpHeaders.ContentType, "application/json")
-                )
-            } else {
-                // Second request succeeds
-                respond(
-                    content = """[{"generated_text": "I am awake now"}]""",
-                    status = HttpStatusCode.OK,
-                    headers = headersOf(HttpHeaders.ContentType, "application/json")
-                )
-            }
-        }
-
-        val provider = HuggingFaceProvider(createHttpClient(mockEngine)) { "test-key" }
+        val provider = HuggingFaceProvider(mockEngine) { "test-key" }
 
         val result = provider.chat(listOf(ChatMessage("user", "Wake up")))
 
         assertTrue(result.isSuccess)
         assertEquals("I am awake now", result.getOrNull())
-        assertEquals(2, requestCount)
     }
 
     @Test
-    fun `chat returns ServerErrorException on 503 after max retries`() = runTest {
+    fun `chat returns ServerErrorException on 503`() = runTest {
         val mockEngine = MockEngine { request ->
             respond(
-                content = """{"error":"Model is loading","estimated_time":0.1}""",
+                content = """{"error": "Service is unavailable"}""",
                 status = HttpStatusCode.ServiceUnavailable,
                 headers = headersOf(HttpHeaders.ContentType, "application/json")
             )
         }
 
-        val provider = HuggingFaceProvider(createHttpClient(mockEngine)) { "test-key" }
+        val provider = HuggingFaceProvider(mockEngine) { "test-key" }
 
         val result = provider.chat(listOf(ChatMessage("user", "Hi")))
 
         assertTrue(result.isFailure)
         assertTrue(result.exceptionOrNull() is ServerErrorException)
     }
-    
+
     @Test
-    fun `chat returns ServerErrorException on 503 without estimated_time`() = runTest {
+    fun `chat returns ServerErrorException on 500`() = runTest {
         val mockEngine = MockEngine { request ->
             respond(
-                content = """{"error":"Service is down"}""",
-                status = HttpStatusCode.ServiceUnavailable,
+                content = """{"error": "Internal server error"}""",
+                status = HttpStatusCode.InternalServerError,
                 headers = headersOf(HttpHeaders.ContentType, "application/json")
             )
         }
 
-        val provider = HuggingFaceProvider(createHttpClient(mockEngine)) { "test-key" }
+        val provider = HuggingFaceProvider(mockEngine) { "test-key" }
 
         val result = provider.chat(listOf(ChatMessage("user", "Hi")))
 
@@ -181,7 +157,7 @@ class HuggingFaceProviderTest {
             )
         }
 
-        val provider = HuggingFaceProvider(createHttpClient(mockEngine)) { "test-key" }
+        val provider = HuggingFaceProvider(mockEngine) { "test-key" }
         val result = provider.chat(listOf(ChatMessage("user", "Hi")))
 
         assertTrue(result.isFailure)
@@ -198,13 +174,13 @@ class HuggingFaceProviderTest {
             )
         }
 
-        val provider = HuggingFaceProvider(createHttpClient(mockEngine)) { "test-key" }
+        val provider = HuggingFaceProvider(mockEngine) { "test-key" }
         val result = provider.chat(listOf(ChatMessage("user", "Hi")))
 
         assertTrue(result.isFailure)
         assertTrue(result.exceptionOrNull() is RateLimitException)
     }
-    
+
     @Test
     fun `chat returns UnauthorizedException when API key is missing`() = runTest {
         val mockEngine = MockEngine { request ->
@@ -215,7 +191,7 @@ class HuggingFaceProviderTest {
             )
         }
 
-        val provider = HuggingFaceProvider(createHttpClient(mockEngine)) { "" }
+        val provider = HuggingFaceProvider(mockEngine) { "" }
         val result = provider.chat(listOf(ChatMessage("user", "Hi")))
 
         assertTrue(result.isFailure)

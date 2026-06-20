@@ -36,6 +36,9 @@ fun VirtualJoystick(
                         val center = Offset(size.width / 2f, size.height / 2f)
                         val dx = offset.x - center.x
                         val dy = offset.y - center.y
+                        // Immediately position knob at touch point so there is no
+                        // one-frame snap to center before the first onDrag event fires.
+                        thumbPosition = Offset(dx, dy)
                         updateThumb(dx, dy, radius, onJoystickMoved) { thumbPosition = it }
                     },
                     onDragEnd = {

@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import java.util.concurrent.ConcurrentHashMap
 
 data class JoystickState(
     val normalizedX: Float = 0f,
@@ -14,7 +15,7 @@ class GameInput {
     private val _joystickState = MutableStateFlow(JoystickState())
     val joystickState: StateFlow<JoystickState> = _joystickState.asStateFlow()
 
-    private val buttonStates = mutableMapOf<String, Boolean>()
+    private val buttonStates = ConcurrentHashMap<String, Boolean>()
     
     var isTouchPressed: Boolean = false
         private set

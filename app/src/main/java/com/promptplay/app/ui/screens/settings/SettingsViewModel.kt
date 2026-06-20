@@ -43,7 +43,8 @@ data class SettingsUiState(
 
 class SettingsViewModel(
     private val keyStore: UserKeyStore,
-    private val providerManager: ProviderManager
+    private val providerManager: ProviderManager,
+    private val applicationContext: android.content.Context
 ) : ViewModel() {
 
     private val providerDetails = listOf(
@@ -67,12 +68,13 @@ class SettingsViewModel(
         "OpenCode Zen" to "https://opencode.ai/zen/",
         "Agnes AI" to "https://agnes-ai.com/",
         "Reka" to "https://chat.reka.ai/api-keys",
-        "Google (Gemini)" to "https://aistudio.google.com/app/apikey"
+        "Google (Gemini)" to "https://aistudio.google.com/app/apikey",
+        "Voyage AI" to "https://api.voyageai.com/"
     )
 
     private val keylessProviderDetails = listOf(
         "OVH AI" to "https://endpoints.ai.cloud.ovh.net/",
-        "Kilo Gateway" to "https://kilogatway.com/",
+        "Kilo Gateway" to "https://kilogateway.com/",
         "LLM7.io" to "https://llm7.io/",
         "Pollinations Text" to "https://pollinations.ai/"
     )
@@ -226,9 +228,9 @@ class SettingsViewModel(
             }
         }
     }
-    fun calculateAppVersion(context: Context) {
+    fun calculateAppVersion() {
         try {
-            val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+            val pInfo = applicationContext.packageManager.getPackageInfo(applicationContext.packageName, 0)
             val version = pInfo.versionName
             val build = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
                 pInfo.longVersionCode.toString()
@@ -242,13 +244,13 @@ class SettingsViewModel(
         }
     }
 
-    fun calculateCacheSize(context: Context) {
+    fun calculateCacheSize() {
         var size = 0L
-        val cacheDir = context.cacheDir
+        val cacheDir = applicationContext.cacheDir
         if (cacheDir != null && cacheDir.exists()) {
             size += cacheDir.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
         }
-        val coilCacheDir = File(context.cacheDir, "image_cache")
+        val coilCacheDir = File(applicationContext.cacheDir, "image_cache")
         if (coilCacheDir.exists()) {
             size += coilCacheDir.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
         }
@@ -256,16 +258,16 @@ class SettingsViewModel(
         _uiState.update { it.copy(cacheSizeMb = sizeMb) }
     }
 
-    fun clearCache(context: Context) {
-        val cacheDir = context.cacheDir
+    fun clearCache() {
+        val cacheDir = applicationContext.cacheDir
         if (cacheDir != null && cacheDir.exists()) {
             cacheDir.listFiles()?.forEach { it.deleteRecursively() }
         }
-        val coilCacheDir = File(context.cacheDir, "image_cache")
+        val coilCacheDir = File(applicationContext.cacheDir, "image_cache")
         if (coilCacheDir.exists()) {
             coilCacheDir.deleteRecursively()
         }
-        calculateCacheSize(context)
+        calculateCacheSize()
     }
 
     private fun saveOrder(providers: List<ProviderSetting>) {

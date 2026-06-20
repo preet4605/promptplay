@@ -46,15 +46,24 @@ class GamePlanner(
                 val result = providerManager.chat(messages)
                 val responseText = result.getOrThrow()
                 
-                val cleanJson = responseText.replace(Regex("```json|```"), "").trim()
+                var cleanResponse = responseText.trim()
+                if (cleanResponse.startsWith("```")) {
+                    cleanResponse = cleanResponse.removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
+                }
+                val firstBrace = cleanResponse.indexOf('{')
+                val lastBrace = cleanResponse.lastIndexOf('}')
+                if (firstBrace == -1 || lastBrace == -1 || lastBrace <= firstBrace) {
+                    throw IllegalArgumentException("Response does not contain a valid JSON object")
+                }
+                val cleanJson = cleanResponse.substring(firstBrace, lastBrace + 1)
                 
                 val parsed = json.decodeFromString<PlannerResponseDto>(cleanJson)
                 
-                if (parsed.stage.name != "character_design") {
+                if (!parsed.stage.name.trim().equals("character_design", ignoreCase = true)) {
                     throw IllegalArgumentException("First stage must be character_design")
                 }
-                if (parsed.stage.variants.size != 4) {
-                    throw IllegalArgumentException("Must provide exactly 4 variants")
+                if (parsed.stage.variants.isEmpty()) {
+                    throw IllegalArgumentException("Must provide at least 1 variant")
                 }
 
                 val gameMode = when (parsed.game_plan.mode.lowercase()) {
@@ -78,5 +87,42 @@ class GamePlanner(
         }
 
         return Result.failure(lastError ?: Exception("Unknown error generating game plan"))
+    }
+
+    suspend fun generateStage(session: com.promptplay.app.domain.model.GameDesignSession, stageName: String): Result<DesignStage> {
+        val nextStagePrompt = DesignPromptBuilder.buildNextStagePrompt(session, stageName)
+        
+        val messages = listOf(
+            ChatMessage(role = "system", content = "You are a game designer. Generate 4 design variants for $stageName. Output ONLY valid JSON containing a single 'stage' object with 'name', 'question', and exactly 4 'variants' (id, name, prompt). Structure:\n" +
+                "{\n  \"stage\": {\n    \"name\": \"$stageName\",\n    \"question\": \"Choose your...\",\n    \"variants\": [\n      {\"id\": \"var_1\", \"name\": \"...\", \"prompt\": \"...\"},\n      ...\n    ]\n  }\n}"),
+            ChatMessage(role = "user", content = nextStagePrompt)
+        )
+        
+        try {
+            val result = providerManager.chat(messages)
+            val responseText = result.getOrThrow()
+            
+            var cleanResponse = responseText.trim()
+            if (cleanResponse.startsWith("```")) {
+                cleanResponse = cleanResponse.removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
+            }
+            val firstBrace = cleanResponse.indexOf('{')
+            val lastBrace = cleanResponse.lastIndexOf('}')
+            if (firstBrace == -1 || lastBrace == -1 || lastBrace <= firstBrace) {
+                throw IllegalArgumentException("Response does not contain a valid JSON object")
+            }
+            val cleanJson = cleanResponse.substring(firstBrace, lastBrace + 1)
+            
+            val stage = try {
+                @Serializable
+                data class StageWrapper(val stage: DesignStage)
+                json.decodeFromString<StageWrapper>(cleanJson).stage
+            } catch (wrapperEx: Exception) {
+                json.decodeFromString<DesignStage>(cleanJson)
+            }
+            return Result.success(stage)
+        } catch (e: Exception) {
+            return Result.failure(e)
+        }
     }
 }
