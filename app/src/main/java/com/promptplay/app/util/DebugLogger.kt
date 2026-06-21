@@ -45,19 +45,17 @@ object DebugLogger {
         _events.tryEmit(event)
         when (event) {
             is DebugEvent.ScriptError -> {
-                android.util.Log.e("PromptPlayDebug", event.message, event.throwable)
-                FileLogger.log("ERROR", event.message, event.throwable)
+                com.promptplay.app.util.logging.AppLogger.e(com.promptplay.app.util.logging.LogDomain.APP, event.message, event.throwable)
             }
             else -> {
-                android.util.Log.d("PromptPlayDebug", event.message)
-                val tag = when (event) {
-                    is DebugEvent.LlmCall -> "LLM"
-                    is DebugEvent.ProviderSwitch -> "Provider"
-                    is DebugEvent.AssetDownload -> "Asset"
-                    is DebugEvent.RuntimeEvent -> "Runtime"
-                    else -> "App"
+                val domain = when (event) {
+                    is DebugEvent.LlmCall -> com.promptplay.app.util.logging.LogDomain.LLM
+                    is DebugEvent.ProviderSwitch -> com.promptplay.app.util.logging.LogDomain.LLM
+                    is DebugEvent.AssetDownload -> com.promptplay.app.util.logging.LogDomain.ASSET
+                    is DebugEvent.RuntimeEvent -> com.promptplay.app.util.logging.LogDomain.SYSTEM
+                    else -> com.promptplay.app.util.logging.LogDomain.APP
                 }
-                FileLogger.log(tag, event.message)
+                com.promptplay.app.util.logging.AppLogger.d(domain, event.message)
             }
         }
     }

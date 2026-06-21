@@ -10,8 +10,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,15 +26,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -52,9 +56,20 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.promptplay.app.ui.components.PromptPlayPrimaryButton
 import com.promptplay.app.PromptPlayApplication
 import androidx.compose.ui.platform.LocalContext
+import android.media.MediaPlayer
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
+import com.promptplay.app.ui.components.GlassCard
+import com.promptplay.app.ui.components.GradientButton
+import com.promptplay.app.ui.components.GradientProgressBar
+import com.promptplay.app.ui.theme.PromptPlayTypography
+import com.promptplay.app.ui.theme.SurfaceBorder
+import com.promptplay.app.ui.theme.TextSecondary
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,7 +78,7 @@ fun VariantScreen(
     stageIndex: Int,
     onNavigateBack: () -> Unit,
     onContinue: () -> Unit,
-    viewModel: VariantViewModel = viewModel() // Use factory in real app
+    viewModel: VariantViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
@@ -76,10 +91,27 @@ fun VariantScreen(
         viewModel.initStage(stageIndex)
     }
 
+    val mediaPlayer = remember { MediaPlayer() }
+    DisposableEffect(Unit) {
+        onDispose { mediaPlayer.release() }
+    }
+
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(uiState.isFallback) {
+        if (uiState.isFallback) {
+            snackbarHostState.showSnackbar(
+                message = "You are currently offline. Using offline fallback templates.",
+                duration = SnackbarDuration.Long
+            )
+        }
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("Design Stage", style = MaterialTheme.typography.titleMedium) },
+                title = { Text("Design Stage", style = PromptPlayTypography.titleMedium) },
                 navigationIcon = {
                     IconButton(onClick = { 
                         viewModel.onBack()
@@ -104,22 +136,25 @@ fun VariantScreen(
         ) {
             // Stage progress
             val progress = (stageIndex + 1) / 5f
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp)),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant
+            GradientProgressBar(
+                progress = progress,
+                modifier = Modifier.padding(bottom = 24.dp)
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            if (uiState.error != null) {
+                Text(
+                    text = uiState.error ?: "",
+                    color = MaterialTheme.colorScheme.error,
+                    style = PromptPlayTypography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
+                )
+            }
 
             // Question
             Text(
                 text = uiState.stage?.question ?: "Loading question...",
-                style = MaterialTheme.typography.headlineSmall,
+                style = PromptPlayTypography.headlineSmall,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -135,7 +170,7 @@ fun VariantScreen(
             ) { text ->
                 Text(
                     text = text,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = PromptPlayTypography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
@@ -158,8 +193,8 @@ fun VariantScreen(
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        items(4) {
-                            ShimmerCard()
+                        items(4) { index ->
+                            ShimmerCard(index = index)
                         }
                     }
                 } else {
@@ -168,13 +203,25 @@ fun VariantScreen(
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        items(uiState.stage?.variants ?: emptyList()) { variant ->
+                        itemsIndexed(uiState.stage?.variants ?: emptyList()) { index, variant ->
                             val isSelected = uiState.selectedVariantId == variant.id
                             VariantCard(
                                 variant = variant,
                                 imagePath = uiState.variantImages[variant.id],
                                 isSelected = isSelected,
-                                onClick = { viewModel.selectVariant(variant.id) }
+                                index = index,
+                                onClick = { viewModel.selectVariant(variant.id) },
+                                onPlayPreview = { path ->
+                                    try {
+                                        mediaPlayer.reset()
+                                        val cleanPath = path.removePrefix("file://")
+                                        mediaPlayer.setDataSource(cleanPath)
+                                        mediaPlayer.prepareAsync()
+                                        mediaPlayer.setOnPreparedListener { it.start() }
+                                    } catch (e: Exception) {
+                                        android.util.Log.e("VariantScreen", "Error playing audio", e)
+                                    }
+                                }
                             )
                         }
                     }
@@ -198,9 +245,14 @@ fun VariantScreen(
                         }
                     },
                     modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-                    enabled = !uiState.isGenerating && !uiState.stage?.variants.isNullOrEmpty()
+                    enabled = !uiState.isGenerating && !uiState.stage?.variants.isNullOrEmpty(),
+                    border = BorderStroke(1.dp, SurfaceBorder),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = TextSecondary,
+                        disabledContentColor = TextSecondary.copy(alpha = 0.5f)
+                    )
                 ) {
-                    Text("Pick for me")
+                    Text("Pick for me", style = PromptPlayTypography.labelMedium)
                 }
 
                 Row(
@@ -220,33 +272,42 @@ fun VariantScreen(
                         label = "rotation"
                     )
 
-                    IconButton(
-                        onClick = { viewModel.reRoll() },
+                    GlassCard(
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
-                            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
-                            .size(48.dp),
-                        enabled = isOnline
+                            .size(48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(enabled = isOnline && !uiState.isGenerating) { viewModel.reRoll() }
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = "Re-roll",
-                            modifier = Modifier.rotate(rotation)
-                        )
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "Re-roll",
+                                tint = TextSecondary,
+                                modifier = Modifier.rotate(rotation)
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.width(16.dp))
 
                     // Continue button
-                    PromptPlayPrimaryButton(
+                    GradientButton(
+                        text = "Continue",
+                        icon = Icons.AutoMirrored.Filled.ArrowForward,
                         onClick = { 
-                            viewModel.onContinue()
-                            onContinue()
+                            val isLast = stageIndex >= 4
+                            viewModel.onContinue(isLast) {
+                                if (!isLast) {
+                                    onContinue()
+                                } else {
+                                    onContinue()
+                                }
+                            }
                         },
                         enabled = uiState.selectedVariantId != null && !uiState.isGenerating,
                         modifier = Modifier.weight(1f).height(48.dp)
-                    ) {
-                        Text("Continue")
-                    }
+                    )
                 }
             }
         }

@@ -131,43 +131,81 @@ fun PreviewScreen(
                     )
                 }
         ) {
+            val particleSystem = remember(uiState.restartTrigger) {
+                com.promptplay.app.runtime.two.ParticleSystem()
+            }
             val dummyScene = remember(uiState.restartTrigger) {
                 val manifestResult = viewModel.sessionManager.toManifest()
                 val manifest = manifestResult.getOrNull()
                 if (manifest != null) {
-                    val obstacleEntity = com.promptplay.app.domain.model.EntityData(
-                        id = "ground",
-                        type = "obstacle",
-                        x = 400f,
-                        y = 600f,
-                        width = 800f,
-                        height = 100f
-                    )
-                    val characterChoice = viewModel.sessionManager.session.value.choices.find { it.stageName == "character_design" }
-                    val characterAssetId = characterChoice?.variantId ?: "char_1"
-                    val playerEntity = com.promptplay.app.domain.model.EntityData(
-                        id = "bird",
-                        type = "player",
-                        x = 200f,
-                        y = 300f,
-                        width = 60f,
-                        height = 60f,
-                        assetId = characterAssetId
-                    )
-                    val updatedManifest = manifest.copy(
-                        entities = listOf(playerEntity, obstacleEntity)
-                    )
+                    val session = viewModel.sessionManager.session.value
+                    val entities = session.choices.mapNotNull { choice ->
+                        val assetId = choice.variantId
+                        when (choice.stageName) {
+                            "character_design" -> com.promptplay.app.domain.model.EntityData(
+                                id = "player",
+                                type = "player",
+                                x = 200f,
+                                y = 300f,
+                                width = 80f,
+                                height = 80f,
+                                assetId = assetId
+                            )
+                            "background_design" -> com.promptplay.app.domain.model.EntityData(
+                                id = "background",
+                                type = "background",
+                                x = 400f,
+                                y = 300f,
+                                width = 800f,
+                                height = 600f,
+                                assetId = assetId
+                            )
+                            "obstacle_design" -> com.promptplay.app.domain.model.EntityData(
+                                id = "obstacle_1",
+                                type = "obstacle",
+                                x = 600f,
+                                y = 400f,
+                                width = 80f,
+                                height = 80f,
+                                assetId = assetId
+                            )
+                            "item_design" -> com.promptplay.app.domain.model.EntityData(
+                                id = "item_1",
+                                type = "item",
+                                x = 400f,
+                                y = 200f,
+                                width = 40f,
+                                height = 40f,
+                                assetId = assetId
+                            )
+                            else -> null
+                        }
+                    }
+                    val updatedManifest = manifest.copy(entities = entities)
                     com.promptplay.app.runtime.two.SceneLoader.loadFromManifest(updatedManifest)
                 } else {
                     com.promptplay.app.runtime.two.Scene2D()
                 }
             }
 
+            val currentManifest = viewModel.sessionManager.toManifest().getOrNull()
+            val soundPlayer = remember(uiState.restartTrigger) {
+                com.promptplay.app.runtime.audio.SoundPlayer(currentManifest)
+            }
+
             val quickJsEngine = remember(uiState.restartTrigger) {
                 com.promptplay.app.runtime.script.QuickJsEngine(
                     scene = dummyScene,
-                    gameInput = gameInput
+                    gameInput = gameInput,
+                    soundPlayer = soundPlayer,
+                    particleSystem = particleSystem
                 )
+            }
+
+            val collisionSystem = remember(uiState.restartTrigger) {
+                com.promptplay.app.runtime.two.CollisionSystem2D(dummyScene) { a, b ->
+                    quickJsEngine.triggerCollision(a, b)
+                }
             }
 
             DisposableEffect(quickJsEngine) {
@@ -188,11 +226,15 @@ fun PreviewScreen(
 
             com.promptplay.app.runtime.two.Game2DRenderer(
                 scene = dummyScene,
+                particleSystem = particleSystem,
                 isPaused = !uiState.isPlaying,
                 onFpsUpdated = { fps -> viewModel.updateStats(fps, uiState.entityCount) },
                 onEntityCountUpdated = { count -> viewModel.updateStats(uiState.fps, count) },
                 onUpdate = { dt ->
+                    dummyScene.updatePhysics(dt)
                     quickJsEngine.update(dt)
+                    particleSystem.update(dt)
+                    collisionSystem.update()
                 },
                 modifier = Modifier
                     .fillMaxSize()

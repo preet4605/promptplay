@@ -9,7 +9,7 @@ class OpenCodeZenProvider(
     engine = engine,
     providerName = "OpenCode Zen",
     providerBaseUrl = "https://opencode.ai/zen/v1/chat/completions",
-    defaultModel = "DeepSeek-V4",
+    defaultModels = listOf("opencode/nemotron-3-super-free", "opencode/mimo-v2-pro-free", "opencode/minimax-m2.5-free", "opencode/big-pickle"),
     requiresKey = true,
     apiKeyProvider = apiKeyProvider
 )

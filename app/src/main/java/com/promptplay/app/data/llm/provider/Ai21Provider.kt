@@ -9,7 +9,7 @@ class Ai21Provider(
     engine = engine,
     providerName = "AI21",
     providerBaseUrl = "https://api.ai21.com/studio/v1/chat/completions",
-    defaultModel = "jamba-1.5-mini",
+    defaultModels = listOf("jamba-large-1.7-2025-07", "jamba-mini-2-2026-01"),
     requiresKey = true,
     apiKeyProvider = apiKeyProvider
 )

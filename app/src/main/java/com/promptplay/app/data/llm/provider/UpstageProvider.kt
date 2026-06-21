@@ -9,7 +9,7 @@ class UpstageProvider(
     engine = engine,
     providerName = "Upstage",
     providerBaseUrl = "https://api.upstage.ai/v1/solar/chat/completions",
-    defaultModel = "solar-1-mini-chat",
+    defaultModels = listOf("solar-pro", "solar-pro-2", "solar-mini-chat"),
     requiresKey = true,
     apiKeyProvider = apiKeyProvider
 )

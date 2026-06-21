@@ -9,7 +9,7 @@ class CerebrasProvider(
     engine = engine,
     providerName = "Cerebras",
     providerBaseUrl = "https://api.cerebras.ai/v1/chat/completions",
-    defaultModel = "llama3.1-70b",
+    defaultModels = listOf("llama-3.3-70b", "llama-4-scout-17b-16e-instruct", "llama3.1-8b"),
     requiresKey = true,
     apiKeyProvider = apiKeyProvider
 )

@@ -14,12 +14,14 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.nativeCanvas
 import kotlinx.coroutines.isActive
 
 @Composable
 fun Game2DRenderer(
     scene: Scene2D,
     modifier: Modifier = Modifier,
+    particleSystem: ParticleSystem? = null,
     onUpdate: (Float) -> Unit = {}
 ) {
     var fps by remember { mutableIntStateOf(0) }
@@ -58,6 +60,9 @@ fun Game2DRenderer(
         // Read tick to trigger recomposition
         tick.hashCode()
 
+        scene.screenWidth = size.width
+        scene.screenHeight = size.height
+
         // Background color
         drawRect(Color.Black)
 
@@ -85,7 +90,16 @@ fun Game2DRenderer(
                     topLeft = androidx.compose.ui.geometry.Offset(-w / 2f, -h / 2f),
                     size = androidx.compose.ui.geometry.Size(w, h)
                 )
+                if (entity.text != null) {
+                    val paint = android.graphics.Paint().apply {
+                        color = android.graphics.Color.WHITE
+                        textSize = 40f
+                        textAlign = android.graphics.Paint.Align.CENTER
+                    }
+                    drawContext.canvas.nativeCanvas.drawText(entity.text!!, 0f, 0f, paint)
+                }
             }
         }
+        particleSystem?.render(this, Camera2D(x = scene.cameraX, y = scene.cameraY, zoom = scene.cameraZoom))
     }
 }

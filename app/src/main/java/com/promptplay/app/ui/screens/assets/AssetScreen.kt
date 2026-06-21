@@ -239,10 +239,14 @@ fun AssetScreen(
                                             ShimmerPlaceholder()
                                         } else {
                                             if (variant.type == AssetType.IMAGE) {
-                                                val modelUri = if (variant.localPath.startsWith("file://") || variant.localPath.startsWith("http")) variant.localPath else "file://${variant.localPath}"
+                                                val modelData: Any = when {
+                                                    variant.localPath.startsWith("http") -> variant.localPath
+                                                    variant.localPath.startsWith("file:///android_asset/") -> android.net.Uri.parse(variant.localPath)
+                                                    else -> java.io.File(variant.localPath.removePrefix("file://"))
+                                                }
                                                 SubcomposeAsyncImage(
                                                     model = ImageRequest.Builder(LocalContext.current)
-                                                        .data(modelUri)
+                                                        .data(modelData)
                                                         .crossfade(true)
                                                         .build(),
                                                     contentDescription = variant.prompt,
@@ -276,10 +280,14 @@ fun AssetScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (asset.type == AssetType.IMAGE) {
-                                    val modelUri = if (asset.localPath.startsWith("file://") || asset.localPath.startsWith("http")) asset.localPath else "file://${asset.localPath}"
+                                    val modelData: Any = when {
+                                        asset.localPath.startsWith("http") -> asset.localPath
+                                        asset.localPath.startsWith("file:///android_asset/") -> android.net.Uri.parse(asset.localPath)
+                                        else -> java.io.File(asset.localPath.removePrefix("file://"))
+                                    }
                                     SubcomposeAsyncImage(
                                         model = ImageRequest.Builder(LocalContext.current)
-                                            .data(modelUri)
+                                            .data(modelData)
                                             .crossfade(true)
                                             .build(),
                                         contentDescription = asset.prompt ?: "Asset Preview",
@@ -317,6 +325,16 @@ fun AssetScreen(
                                     Spacer(Modifier.width(8.dp))
                                     Text("Replace")
                                 }
+                                if (asset.type == AssetType.IMAGE) {
+                                    Button(onClick = { 
+                                        viewModel.generate3DAsset(asset)
+                                        viewModel.closePreview() 
+                                    }) {
+                                        Icon(Icons.Default.Build, contentDescription = "Convert to 3D")
+                                        Spacer(Modifier.width(8.dp))
+                                        Text("Convert to 3D")
+                                    }
+                                }
                                 FilledTonalButton(onClick = { viewModel.deleteAsset(asset) }, colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer)) {
                                     Icon(Icons.Default.Delete, contentDescription = "Delete")
                                     Spacer(Modifier.width(8.dp))
@@ -338,10 +356,14 @@ fun AssetScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     if (fullScreenAsset!!.type == AssetType.IMAGE) {
-                        val modelUri = if (fullScreenAsset!!.localPath.startsWith("file://") || fullScreenAsset!!.localPath.startsWith("http")) fullScreenAsset!!.localPath else "file://${fullScreenAsset!!.localPath}"
+                        val modelData: Any = when {
+                            fullScreenAsset!!.localPath.startsWith("http") -> fullScreenAsset!!.localPath
+                            fullScreenAsset!!.localPath.startsWith("file:///android_asset/") -> android.net.Uri.parse(fullScreenAsset!!.localPath)
+                            else -> java.io.File(fullScreenAsset!!.localPath.removePrefix("file://"))
+                        }
                         SubcomposeAsyncImage(
                             model = ImageRequest.Builder(LocalContext.current)
-                                .data(modelUri)
+                                .data(modelData)
                                 .crossfade(true)
                                 .build(),
                             contentDescription = fullScreenAsset!!.prompt ?: "Asset Preview",
@@ -383,10 +405,14 @@ fun AssetThumbnailCard(
     ) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             if (asset.type == AssetType.IMAGE) {
-                val modelUri = if (asset.localPath.startsWith("file://") || asset.localPath.startsWith("http")) asset.localPath else "file://${asset.localPath}"
+                val modelData: Any = when {
+                    asset.localPath.startsWith("http") -> asset.localPath
+                    asset.localPath.startsWith("file:///android_asset/") -> android.net.Uri.parse(asset.localPath)
+                    else -> java.io.File(asset.localPath.removePrefix("file://"))
+                }
                 SubcomposeAsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
-                        .data(modelUri)
+                        .data(modelData)
                         .crossfade(true)
                         .build(),
                     contentDescription = asset.prompt ?: "Asset Thumbnail",

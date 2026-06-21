@@ -1,9 +1,18 @@
 R_DEF: Internal format may change without notice
 local
 drawable ic_launcher_background
+drawable ic_launcher_custom
 drawable ic_launcher_foreground
+drawable ic_launcher_foreground_img
 drawable img_empty_state
 drawable img_generating
+font ibm_plex_mono_medium
+font ibm_plex_mono_regular
+font inter_medium
+font inter_regular
+font inter_semibold
+font space_grotesk_medium
+font space_grotesk_semibold
 mipmap ic_launcher
 mipmap ic_launcher_round
 string app_name

@@ -19,7 +19,8 @@ data class ProviderSetting(
     val key: String,
     val isVisible: Boolean,
     val health: ProviderHealth?,
-    val url: String
+    val url: String,
+    val modelName: String = ""
 )
 
 data class KeylessProviderSetting(
@@ -38,7 +39,15 @@ data class SettingsUiState(
     val cacheSizeMb: Double = 0.0,
     val appVersion: String = "",
     val isPerformanceMode: Boolean = false,
-    val isHighContrastMode: Boolean = false
+    val isHighContrastMode: Boolean = false,
+    val cloudflareAccountId: String = "",
+    val customApiBaseUrl: String = "",
+    val customApiModelName: String = "",
+    val freesoundApiKey: String = "",
+    val themePreference: String = "System",
+    val defaultTextProvider: String = "",
+    val llmTemperature: Float = 0.7f,
+    val imageResolution: String = "1024x1024"
 )
 
 class SettingsViewModel(
@@ -51,14 +60,11 @@ class SettingsViewModel(
         "Groq" to "https://console.groq.com/keys",
         "Cerebras" to "https://cloud.cerebras.ai/",
         "NVIDIA NIM" to "https://build.nvidia.com/explore/discover",
-        "DeepInfra" to "https://deepinfra.com/dash/api_keys",
         "Mistral" to "https://console.mistral.ai/api-keys/",
         "GitHub Models" to "https://github.com/marketplace/models",
         "Cohere" to "https://dashboard.cohere.com/api-keys",
         "Fireworks AI" to "https://fireworks.ai/api-keys",
         "Together AI" to "https://api.together.xyz/settings/api-keys",
-        "Databricks" to "https://docs.databricks.com/en/machine-learning/model-serving/score-foundation-models.html",
-        "xAI" to "https://console.x.ai/",
         "Upstage" to "https://console.upstage.ai/api-keys",
         "AI21" to "https://studio.ai21.com/account/api-key",
         "Cloudflare" to "https://dash.cloudflare.com/profile/api-tokens",
@@ -69,7 +75,8 @@ class SettingsViewModel(
         "Agnes AI" to "https://agnes-ai.com/",
         "Reka" to "https://chat.reka.ai/api-keys",
         "Google (Gemini)" to "https://aistudio.google.com/app/apikey",
-        "Voyage AI" to "https://api.voyageai.com/"
+        "Voyage AI" to "https://api.voyageai.com/",
+        "Custom API" to "custom"
     )
 
     private val keylessProviderDetails = listOf(
@@ -98,7 +105,8 @@ class SettingsViewModel(
                 key = keyStore.getKey(name) ?: "",
                 isVisible = existing?.isVisible ?: false,
                 health = healths[name],
-                url = url
+                url = url,
+                modelName = keyStore.getProviderModel(name) ?: ""
             )
         }
         
@@ -124,7 +132,15 @@ class SettingsViewModel(
                 apiKeyProviders = providers,
                 keylessProviders = keyless,
                 isPerformanceMode = keyStore.getKey("pref_performance_mode")?.toBoolean() ?: false,
-                isHighContrastMode = keyStore.getKey("pref_high_contrast_mode")?.toBoolean() ?: false
+                isHighContrastMode = keyStore.getKey("pref_high_contrast_mode")?.toBoolean() ?: false,
+                cloudflareAccountId = keyStore.getKey("CloudflareAccountId") ?: "",
+                customApiBaseUrl = keyStore.getKey("CustomApiBaseUrl") ?: "",
+                customApiModelName = keyStore.getKey("CustomApiModelName") ?: "",
+                freesoundApiKey = keyStore.getKey("FreesoundApiKey") ?: "",
+                themePreference = keyStore.themePreference.value,
+                defaultTextProvider = keyStore.defaultTextProvider.value,
+                llmTemperature = keyStore.llmTemperature.value,
+                imageResolution = keyStore.imageResolution.value
             )
         }
     }
@@ -161,6 +177,87 @@ class SettingsViewModel(
                     if (it.name == providerName) it.copy(key = key) else it
                 }
             )
+        }
+    }
+
+    fun updateCloudflareAccountId(accountId: String) {
+        keyStore.saveKey("CloudflareAccountId", accountId)
+        _uiState.update { it.copy(cloudflareAccountId = accountId) }
+    }
+
+    fun updateCustomApiBaseUrl(url: String) {
+        keyStore.saveKey("CustomApiBaseUrl", url)
+        _uiState.update { it.copy(customApiBaseUrl = url) }
+    }
+
+    fun updateCustomApiModelName(modelName: String) {
+        keyStore.saveKey("CustomApiModelName", modelName)
+        _uiState.update { it.copy(customApiModelName = modelName) }
+    }
+
+    fun updateFreesoundApiKey(key: String) {
+        keyStore.saveKey("FreesoundApiKey", key)
+        _uiState.update { it.copy(freesoundApiKey = key) }
+    }
+
+    fun setThemePreference(theme: String) {
+        keyStore.setThemePreference(theme)
+        _uiState.update { it.copy(themePreference = theme) }
+    }
+
+    fun setDefaultTextProvider(providerName: String) {
+        keyStore.setDefaultTextProvider(providerName)
+        _uiState.update { it.copy(defaultTextProvider = providerName) }
+    }
+
+    fun setLlmTemperature(temp: Float) {
+        keyStore.setLlmTemperature(temp)
+        _uiState.update { it.copy(llmTemperature = temp) }
+    }
+
+    fun setImageResolution(res: String) {
+        keyStore.setImageResolution(res)
+        _uiState.update { it.copy(imageResolution = res) }
+    }
+
+    fun updateProviderModel(providerName: String, modelName: String) {
+        keyStore.setProviderModel(providerName, modelName)
+        _uiState.update { state ->
+            state.copy(
+                apiKeyProviders = state.apiKeyProviders.map {
+                    if (it.name == providerName) it.copy(modelName = modelName) else it
+                }
+            )
+        }
+    }
+
+    fun exportLogs(context: Context, onExportReady: (android.net.Uri) -> Unit) {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            try {
+                val logDir = com.promptplay.app.util.FileLogger.getCurrentLogFile()?.parentFile
+                if (logDir != null && logDir.exists()) {
+                    val zipFile = File(context.cacheDir, "logs_export.zip")
+                    java.util.zip.ZipOutputStream(java.io.FileOutputStream(zipFile)).use { zos ->
+                        logDir.listFiles()?.forEach { file ->
+                            if (file.isFile) {
+                                zos.putNextEntry(java.util.zip.ZipEntry(file.name))
+                                file.inputStream().use { it.copyTo(zos) }
+                                zos.closeEntry()
+                            }
+                        }
+                    }
+                    val uri = androidx.core.content.FileProvider.getUriForFile(
+                        context,
+                        "${context.packageName}.fileprovider",
+                        zipFile
+                    )
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                        onExportReady(uri)
+                    }
+                }
+            } catch (e: Exception) {
+                com.promptplay.app.util.DebugLogger.log(com.promptplay.app.util.DebugEvent.RuntimeEvent(message = "Export logs failed: ${e.message}"))
+            }
         }
     }
 
@@ -202,6 +299,8 @@ class SettingsViewModel(
             var failed = 0
             var totalLatency = 0L
             
+            val failedNames = mutableListOf<String>()
+            
             val toTest = _uiState.value.apiKeyProviders.filter { it.key.isNotBlank() } +
                          _uiState.value.keylessProviders.filter { it.enabled }.map { ProviderSetting(it.name, "", false, it.health, it.url) }
                          
@@ -212,13 +311,15 @@ class SettingsViewModel(
                     totalLatency += com.promptplay.app.data.llm.routing.KeyHealthChecker.getLatency(provider.name)
                 } else {
                     failed++
+                    failedNames.add(provider.name)
                 }
             }
             
             updateHealth()
             
             val avgLatency = if (passed > 0) totalLatency / passed else 0
-            val summary = "Tested ${toTest.size} providers.\nPassed: $passed\nFailed: $failed\nAvg Latency: ${avgLatency}ms"
+            val failedNamesStr = if (failedNames.isNotEmpty()) "\nFailed Providers: ${failedNames.joinToString(", ")}" else ""
+            val summary = "Tested ${toTest.size} providers.\nPassed: $passed\nFailed: $failed\nAvg Latency: ${avgLatency}ms$failedNamesStr"
             
             _uiState.update { 
                 it.copy(

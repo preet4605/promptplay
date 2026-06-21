@@ -27,7 +27,7 @@
 18-->[androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
 19
 20    <application
-20-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:8:5-40:19
+20-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:8:5-39:19
 21        android:name="com.promptplay.app.PromptPlayApplication"
 21-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:9:9-46
 22        android:allowBackup="true"
@@ -39,8 +39,7 @@
 25        android:debuggable="true"
 26        android:enableOnBackInvokedCallback="true"
 26-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:18:9-51
-27        android:extractNativeLibs="true"
-27-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:19:9-41
+27        android:extractNativeLibs="false"
 28        android:fullBackupContent="@xml/backup_rules"
 28-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:12:9-54
 29        android:icon="@mipmap/ic_launcher"
@@ -54,40 +53,40 @@
 33        android:theme="@style/Theme.PromptPlay" >
 33-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:17:9-48
 34        <activity
-34-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:21:9-29:20
+34-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:20:9-28:20
 35            android:name="com.promptplay.app.MainActivity"
-35-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:22:13-41
+35-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:21:13-41
 36            android:exported="true"
-36-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:23:13-36
+36-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:22:13-36
 37            android:theme="@style/Theme.App.Starting" >
-37-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:24:13-54
+37-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:23:13-54
 38            <intent-filter>
-38-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:25:13-28:29
+38-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:24:13-27:29
 39                <action android:name="android.intent.action.MAIN" />
-39-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:26:17-69
-39-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:26:25-66
+39-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:25:17-69
+39-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:25:25-66
 40
 41                <category android:name="android.intent.category.LAUNCHER" />
-41-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:27:17-77
-41-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:27:27-74
+41-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:26:17-77
+41-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:26:27-74
 42            </intent-filter>
 43        </activity>
 44
 45        <provider
 46            android:name="androidx.core.content.FileProvider"
-46-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:32:13-62
+46-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:31:13-62
 47            android:authorities="com.promptplay.app.fileprovider"
-47-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:33:13-64
+47-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:32:13-64
 48            android:exported="false"
-48-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:34:13-37
+48-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:33:13-37
 49            android:grantUriPermissions="true" >
-49-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:35:13-47
+49-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:34:13-47
 50            <meta-data
-50-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:36:13-38:53
+50-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:35:13-37:53
 51                android:name="android.support.FILE_PROVIDER_PATHS"
-51-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:37:17-67
+51-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:36:17-67
 52                android:resource="@xml/filepaths" />
-52-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:38:17-50
+52-->/data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:37:17-50
 53        </provider>
 54
 55        <activity

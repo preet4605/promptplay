@@ -80,6 +80,16 @@ class GameDesignSessionManager(
         _state.value = SessionState.SELECTING
     }
 
+    fun addStage(newStage: DesignStage) {
+        _session.update { current ->
+            val stages = current.stages.toMutableList()
+            if (!stages.any { it.name == newStage.name }) {
+                stages.add(newStage)
+            }
+            current.copy(stages = stages)
+        }
+    }
+
     fun previousStage() {
         _session.update { current ->
             if (current.currentStageIndex > 0) {

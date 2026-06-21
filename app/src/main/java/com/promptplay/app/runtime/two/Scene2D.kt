@@ -8,6 +8,19 @@ class Scene2D {
     var cameraX = 0f
     var cameraY = 0f
     var cameraZoom = 1f
+    var screenWidth = 0f
+    var screenHeight = 0f
+    var gravityX = 0f
+    var gravityY = 0f
+
+    fun updatePhysics(dt: Float) {
+        entities.forEach { entity ->
+            entity.velocityX += gravityX * dt
+            entity.velocityY += gravityY * dt
+            entity.transform.x += entity.velocityX * dt
+            entity.transform.y += entity.velocityY * dt
+        }
+    }
 
     fun addEntity(entity: Entity2D) {
         entities.add(entity)

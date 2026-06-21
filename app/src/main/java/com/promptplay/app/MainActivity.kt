@@ -36,13 +36,14 @@ class MainActivity : ComponentActivity() {
         setContent {
             val isHighContrastMode = remember { mutableStateOf(prefs.getString("pref_high_contrast_mode", "false")?.toBoolean() ?: false) }
             val isPerformanceMode = remember { mutableStateOf(prefs.getString("pref_performance_mode", "false")?.toBoolean() ?: false) }
+            val themePreference = remember { mutableStateOf(prefs.getString("theme_preference", "System") ?: "System") }
 
             val listener = remember {
                 SharedPreferences.OnSharedPreferenceChangeListener { sharedPreferences, key ->
-                    if (key == "pref_high_contrast_mode") {
-                        isHighContrastMode.value = sharedPreferences.getString(key, "false")?.toBoolean() ?: false
-                    } else if (key == "pref_performance_mode") {
-                        isPerformanceMode.value = sharedPreferences.getString(key, "false")?.toBoolean() ?: false
+                    when (key) {
+                        "pref_high_contrast_mode" -> isHighContrastMode.value = sharedPreferences.getString(key, "false")?.toBoolean() ?: false
+                        "pref_performance_mode" -> isPerformanceMode.value = sharedPreferences.getString(key, "false")?.toBoolean() ?: false
+                        "theme_preference" -> themePreference.value = sharedPreferences.getString(key, "System") ?: "System"
                     }
                 }
             }
@@ -53,7 +54,15 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            val isSystemDark = androidx.compose.foundation.isSystemInDarkTheme()
+            val darkTheme = when (themePreference.value) {
+                "Light" -> false
+                "Dark" -> true
+                else -> isSystemDark
+            }
+
             PromptPlayTheme(
+                darkTheme = darkTheme,
                 isHighContrastMode = isHighContrastMode.value,
                 isPerformanceMode = isPerformanceMode.value
             ) {

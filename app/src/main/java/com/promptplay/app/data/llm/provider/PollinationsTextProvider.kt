@@ -9,7 +9,7 @@ class PollinationsTextProvider(
     engine = engine,
     providerName = "Pollinations Text",
     providerBaseUrl = "https://text.pollinations.ai/openai/chat/completions",
-    defaultModel = "pollinations",
+    defaultModels = listOf("openai-large", "gemini-large", "openai", "mistral-large", "gemini", "mistral"),
     requiresKey = false,
     apiKeyProvider = apiKeyProvider
 )

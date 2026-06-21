@@ -19,13 +19,13 @@ class PollinationsImageGenerator(
     private val assetCache: AssetCache
 ) : ImageGenerator {
 
-    override suspend fun generate(variants: List<Variant>): Result<List<GeneratedAsset>> {
+    override suspend fun generate(variants: List<Variant>, quality: com.promptplay.app.domain.api.ImageQuality): Result<List<GeneratedAsset>> {
         return try {
             val results: List<GeneratedAsset?> = kotlinx.coroutines.supervisorScope {
                 variants.map { variant ->
                     async {
                         try {
-                            val result = generateSingle(variant.prompt, variant.seed)
+                            val result = generateSingle(variant.prompt, variant.seed, quality)
                             result.getOrNull()
                         } catch (e: Exception) {
                             println("PollinationsImageGenerator: failed to generate asset for prompt '${variant.prompt}': ${e.message}")
@@ -40,16 +40,20 @@ class PollinationsImageGenerator(
         }
     }
 
-    override suspend fun generateSingle(prompt: String, seed: Int): Result<GeneratedAsset> {
+    override suspend fun generateSingle(prompt: String, seed: Int, quality: com.promptplay.app.domain.api.ImageQuality, id: String?): Result<GeneratedAsset> {
         return try {
             val encodedPrompt = URLEncoder.encode(prompt, "UTF-8")
-            val url = "https://image.pollinations.ai/prompt/$encodedPrompt?width=512&height=512&seed=$seed&nologo=true&model=flux"
+            val isPreview = quality == com.promptplay.app.domain.api.ImageQuality.PREVIEW
+            val model = if (isPreview) "turbo" else "flux"
+            val width = if (isPreview) 256 else 512
+            val height = if (isPreview) 256 else 512
+            val url = "https://image.pollinations.ai/prompt/$encodedPrompt?width=$width&height=$height&seed=$seed&nologo=true&model=$model"
             
             val response = httpClient.get(url)
             
             if (response.status == HttpStatusCode.OK) {
                 val bytes = response.readRawBytes()
-                val key = "img_${UUID.randomUUID()}"
+                val key = id ?: "img_${UUID.randomUUID()}"
                 val path = assetCache.put(key, bytes, "png")
                 
                 val asset = GeneratedAsset(

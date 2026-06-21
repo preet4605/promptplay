@@ -121,29 +121,33 @@ class Game3DRenderer(
 
     private fun loadGlbModel() {
         assetLoader = AssetLoader(engine, UbershaderProvider(engine), EntityManager.get())
-        if (glbFile == null || !glbFile.exists()) return
+        if (glbFile == null || !glbFile.exists() || glbFile.length() == 0L) return
         
-        val buffer = ByteBuffer.wrap(glbFile.readBytes())
-        filamentAsset = assetLoader.createAsset(buffer)
-        
-        filamentAsset?.let { asset ->
-            resourceLoader = ResourceLoader(engine, true)
-            resourceLoader.asyncBeginLoad(asset)
-            resourceLoader.asyncUpdateLoad()
+        try {
+            val buffer = ByteBuffer.wrap(glbFile.readBytes())
+            filamentAsset = assetLoader.createAsset(buffer)
             
-            scene.addEntities(asset.entities)
-            
-            // Adjust camera to look at the asset
-            val boundingBox = asset.boundingBox
-            val center = boundingBox.center
-            val halfExtent = boundingBox.halfExtent
-            val maxExtent = maxOf(halfExtent[0], halfExtent[1], halfExtent[2])
-            
-            camera.lookAt(
-                center[0].toDouble(), center[1].toDouble(), (center[2] + maxExtent * 3).toDouble(),
-                center[0].toDouble(), center[1].toDouble(), center[2].toDouble(),
-                0.0, 1.0, 0.0
-            )
+            filamentAsset?.let { asset ->
+                resourceLoader = ResourceLoader(engine, true)
+                resourceLoader.asyncBeginLoad(asset)
+                resourceLoader.asyncUpdateLoad()
+                
+                scene.addEntities(asset.entities)
+                
+                // Adjust camera to look at the asset
+                val boundingBox = asset.boundingBox
+                val center = boundingBox.center
+                val halfExtent = boundingBox.halfExtent
+                val maxExtent = maxOf(halfExtent[0], halfExtent[1], halfExtent[2])
+                
+                camera.lookAt(
+                    center[0].toDouble(), center[1].toDouble(), (center[2] + maxExtent * 3).toDouble(),
+                    center[0].toDouble(), center[1].toDouble(), center[2].toDouble(),
+                    0.0, 1.0, 0.0
+                )
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 

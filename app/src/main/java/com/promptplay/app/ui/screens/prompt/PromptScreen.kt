@@ -11,35 +11,43 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.ui.platform.LocalContext
 import com.promptplay.app.PromptPlayApplication
+import com.promptplay.app.ui.components.GlassCard
+import com.promptplay.app.ui.components.GradientButton
+import com.promptplay.app.ui.components.SegmentedControl
+import com.promptplay.app.ui.theme.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PromptScreen(
     onNavigateToPlanning: (String?) -> Unit,
@@ -66,129 +74,164 @@ fun PromptScreen(
     val context = LocalContext.current
     val application = context.applicationContext as? PromptPlayApplication
     val isOnline by (application?.container?.networkMonitor?.isOnline ?: kotlinx.coroutines.flow.MutableStateFlow(true)).collectAsStateWithLifecycle()
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("New Game") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-            )
-        },
-        containerColor = MaterialTheme.colorScheme.background
-    ) { paddingValues ->
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Void)
+            .padding(top = 48.dp, bottom = 90.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Top bar
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Mode Selector Segmented Control
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                val modes = listOf("Auto", "2D", "3D")
-                modes.forEachIndexed { index, mode ->
-                    SegmentedButton(
-                        selected = uiState.selectedMode == mode,
-                        onClick = { viewModel.onModeSelected(mode) },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size)
-                    ) {
-                        Text(mode)
-                    }
-                }
+            IconButton(onClick = onNavigateBack) {
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back", tint = TextPrimary)
             }
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("New Game", style = PromptPlayTypography.titleMedium, color = TextPrimary)
+        }
 
-            Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
-            // Large Input Field
-            OutlinedTextField(
-                value = uiState.promptText,
-                onValueChange = { viewModel.onPromptTextChanged(it) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(200.dp),
-                placeholder = {
-                    Text(
-                        text = "Try: 'Make a cyberpunk runner'",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+        // Mode Selector
+        SegmentedControl(
+            options = listOf(
+                com.promptplay.app.ui.components.SegmentOption("Auto", "Auto", Icons.Outlined.AutoAwesome),
+                com.promptplay.app.ui.components.SegmentOption("2D", "2D"),
+                com.promptplay.app.ui.components.SegmentOption("3D", "3D")
+            ),
+            selected = uiState.selectedMode,
+            onSelect = {
+                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                viewModel.onModeSelected(it)
+            },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
+        )
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        // Prompt Input GlassCard
+        GlassCard(glow = true, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+            Box(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
+                // Brainstorm Button
+                if (uiState.isBrainstorming) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.TopEnd).size(20.dp),
+                        color = AccentCyan,
+                        strokeWidth = 2.dp
                     )
-                },
-                shape = RoundedCornerShape(24.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                    cursorColor = MaterialTheme.colorScheme.primary.copy(alpha = cursorAlpha)
-                ),
-                maxLines = 10,
-                isError = uiState.showError,
-                supportingText = {
-                    Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                        if (uiState.showError) {
-                            Text("Prompt cannot be empty", color = MaterialTheme.colorScheme.error)
-                        } else {
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
-                        Text("${uiState.promptText.length}/300")
-                    }
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(
-                    onDone = {
-                        if (isOnline) {
-                            viewModel.onCreateGame { sessionId -> onNavigateToPlanning(sessionId) }
-                        }
-                    }
-                )
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Suggested Chips
-            AnimatedVisibility(
-                visible = chipsVisible,
-                enter = fadeIn(animationSpec = tween(500)) + slideInVertically(initialOffsetY = { 20 }),
-                exit = fadeOut()
-            ) {
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    items(uiState.suggestedPrompts) { suggestion ->
-                        SuggestionChip(
-                            onClick = { viewModel.onPromptTextChanged(suggestion) },
-                            label = { Text(suggestion) },
-                            shape = RoundedCornerShape(16.dp)
+                } else {
+                    IconButton(
+                        onClick = { 
+                            if (isOnline) {
+                                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                                viewModel.brainstormIdea()
+                            }
+                        },
+                        modifier = Modifier.align(Alignment.TopEnd).size(24.dp)
+                    ) {
+                        Icon(
+                            Icons.Outlined.AutoAwesome,
+                            contentDescription = "Brainstorm Idea",
+                            tint = AccentCyan.copy(alpha = if (isOnline) 0.8f else 0.3f),
+                            modifier = Modifier.fillMaxSize()
                         )
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.weight(1f))
+                // Input Field
+                BasicTextField(
+                    value = uiState.promptText,
+                    onValueChange = { viewModel.onPromptTextChanged(it) },
+                    modifier = Modifier.fillMaxWidth().padding(end = 24.dp, bottom = 24.dp),
+                    textStyle = PromptPlayTypography.bodyMedium.copy(color = TextPrimary),
+                    minLines = 3,
+                    maxLines = 6,
+                    cursorBrush = SolidColor(AccentCyan.copy(alpha = cursorAlpha)),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            if (isOnline) {
+                                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                viewModel.onCreateGame { sessionId -> onNavigateToPlanning(sessionId) }
+                            }
+                        }
+                    ),
+                    decorationBox = { innerTextField ->
+                        if (uiState.promptText.isEmpty()) {
+                            Text(
+                                text = "Try: \"a cyberpunk runner where light is currency\"",
+                                style = PromptPlayTypography.bodyMedium,
+                                color = TextSecondary
+                            )
+                        }
+                        innerTextField()
+                    }
+                )
 
-            // Create Button
-            Button(
-                onClick = { viewModel.onCreateGame { sessionId -> onNavigateToPlanning(sessionId) } },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .then(if (uiState.isLoading) Modifier.shimmerEffect() else Modifier),
-                shape = RoundedCornerShape(28.dp),
-                enabled = !uiState.isLoading && isOnline
-            ) {
+                // Character Counter
                 Text(
-                    text = if (!isOnline) "Offline: AI features require internet" else if (uiState.isLoading) "Planning..." else "Create Game",
-                    style = MaterialTheme.typography.titleMedium
+                    text = "${uiState.promptText.length}/300",
+                    style = PromptPlayTypography.labelSmall,
+                    color = TextSecondary,
+                    modifier = Modifier.align(Alignment.BottomEnd)
                 )
             }
-            
-            Spacer(modifier = Modifier.height(32.dp))
         }
+
+        if (uiState.showError) {
+            Text("Prompt cannot be empty", color = MaterialTheme.colorScheme.error, style = PromptPlayTypography.labelSmall, modifier = Modifier.padding(top = 8.dp).padding(horizontal = 20.dp))
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Suggested Chips
+        AnimatedVisibility(
+            visible = chipsVisible,
+            enter = fadeIn(animationSpec = tween(500)) + slideInVertically(initialOffsetY = { 20 }),
+            exit = fadeOut()
+        ) {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(uiState.suggestedPrompts) { suggestion ->
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(PanelSurface)
+                            .border(1.dp, SurfaceBorder, RoundedCornerShape(16.dp))
+                            .clickable {
+                                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                                viewModel.onPromptTextChanged(suggestion)
+                            }
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        Text(suggestion, style = PromptPlayTypography.labelSmall, color = TextPrimary)
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        // Create Button
+        GradientButton(
+            text = if (!isOnline) "Offline Mode" else if (uiState.isLoading) "Planning..." else "Create Game",
+            icon = Icons.Outlined.AutoAwesome,
+            onClick = {
+                if (!uiState.isLoading && isOnline) {
+                    haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                    viewModel.onCreateGame { sessionId -> onNavigateToPlanning(sessionId) }
+                }
+            },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).then(if (uiState.isLoading) Modifier.shimmerEffect() else Modifier)
+        )
     }
 }
 

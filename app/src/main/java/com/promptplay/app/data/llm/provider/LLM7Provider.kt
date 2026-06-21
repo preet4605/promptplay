@@ -9,7 +9,7 @@ class LLM7Provider(
     engine = engine,
     providerName = "LLM7.io",
     providerBaseUrl = "https://api.llm7.io/v1/chat/completions",
-    defaultModel = "gpt-oss",
+    defaultModels = listOf("pro", "default", "fast"),
     requiresKey = false,
     apiKeyProvider = apiKeyProvider
 )

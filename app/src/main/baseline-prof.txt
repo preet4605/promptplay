@@ -1,0 +1,9 @@
+# Baseline Profiles for PromptPlay
+
+# Precompile all classes in the app package
+HSPLcom/promptplay/app/**
+
+# Compose specific startup paths
+HSPLcom/promptplay/app/MainActivity*
+HSPLcom/promptplay/app/ui/screens/home/**
+HSPLcom/promptplay/app/ui/screens/prompt/**

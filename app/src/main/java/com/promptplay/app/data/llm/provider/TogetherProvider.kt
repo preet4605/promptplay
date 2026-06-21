@@ -9,7 +9,7 @@ class TogetherProvider(
     engine = engine,
     providerName = "Together AI",
     providerBaseUrl = "https://api.together.xyz/v1/chat/completions",
-    defaultModel = "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+    defaultModels = listOf("deepseek-ai/DeepSeek-R1", "meta-llama/Llama-3.3-70B-Instruct", "Qwen/Qwen3.5-7B-Instruct"),
     requiresKey = true,
     apiKeyProvider = apiKeyProvider
 )

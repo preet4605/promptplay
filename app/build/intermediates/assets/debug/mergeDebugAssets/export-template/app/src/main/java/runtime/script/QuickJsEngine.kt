@@ -10,6 +10,13 @@ interface GameApiBindings {
     fun move(entityId: String, dx: Float, dy: Float)
     fun setPosition(entityId: String, x: Float, y: Float)
     fun setRotation(entityId: String, angle: Float)
+    fun scale3D(entityId: String, factor: Double)
+    fun setCameraTarget(entityId: String)
+    fun setText(entityId: String, text: String)
+    fun getScreenWidth(): Double
+    fun getScreenHeight(): Double
+    fun setGravity(x: Double, y: Double)
+    fun applyImpulse(entityId: String, vx: Double, vy: Double)
     fun setScale(entityId: String, scale: Float)
     fun spawn(templateId: String, x: Float, y: Float)
     fun destroy(entityId: String)
@@ -23,7 +30,8 @@ interface GameApiBindings {
 
 class QuickJsEngine(
     private val scene: Scene2D,
-    private val gameInput: com.promptplay.app.runtime.input.GameInput
+    private val gameInput: com.promptplay.app.runtime.input.GameInput,
+    private val particleSystem: com.promptplay.app.runtime.two.ParticleSystem? = null
 ) : GameApiBindings {
     
     private var duktape: Duktape? = null
@@ -41,6 +49,13 @@ class QuickJsEngine(
             function move(entity, dx, dy) { if(entity) GameApi.move(entity, dx, dy); }
             function setPosition(entity, x, y) { if(entity) GameApi.setPosition(entity, x, y); }
             function setRotation(entity, angle) { if(entity) GameApi.setRotation(entity, angle); }
+            function scale3D(entity, factor) { if(entity) GameApi.scale3D(entity, factor); }
+            function setCameraTarget(entity) { if(entity) GameApi.setCameraTarget(entity); }
+            function setText(entity, text) { if(entity) GameApi.setText(entity, text); }
+            function getScreenWidth() { return GameApi.getScreenWidth(); }
+            function getScreenHeight() { return GameApi.getScreenHeight(); }
+            function setGravity(x, y) { GameApi.setGravity(x, y); }
+            function applyImpulse(entity, vx, vy) { if(entity) GameApi.applyImpulse(entity, vx, vy); }
             function setScale(entity, scale) { if(entity) GameApi.setScale(entity, scale); }
             function spawn(templateId, x, y) { GameApi.spawn(templateId, x, y); }
             function destroy(entity) { if(entity) GameApi.destroy(entity); }
@@ -135,12 +150,34 @@ class QuickJsEngine(
     override fun playSound(name: String) {} // Stub
 
     override fun spawnParticles(x: Float, y: Float, colorHex: String, count: Int) {
-        // We'll hook this up to the ParticleSystem later via constructor or event bus
-        // For now, it satisfies the binding interface
-        println("Spawning $count particles at $x, $y with color $colorHex")
+        val colorInt = try { android.graphics.Color.parseColor(colorHex) } catch (e: Exception) { android.graphics.Color.WHITE }
+        val composeColor = androidx.compose.ui.graphics.Color(colorInt)
+        particleSystem?.emit(x, y, 0f, -50f, 1f, composeColor, 5f, count)
+    }
+
+    override fun setText(entityId: String, text: String) {
+        val ent = scene.findEntity(entityId) ?: return
+        ent.text = text
     }
 
     override fun logError(msg: String) {
         println("JS ERROR: $msg")
+    }
+
+    override fun scale3D(entityId: String, factor: Double) {}
+    override fun setCameraTarget(entityId: String) {}
+
+    override fun getScreenWidth(): Double = scene.screenWidth.toDouble()
+    override fun getScreenHeight(): Double = scene.screenHeight.toDouble()
+    
+    override fun setGravity(x: Double, y: Double) {
+        scene.gravityX = x.toFloat()
+        scene.gravityY = y.toFloat()
+    }
+    
+    override fun applyImpulse(entityId: String, vx: Double, vy: Double) {
+        val ent = scene.findEntity(entityId) ?: return
+        ent.velocityX += vx.toFloat()
+        ent.velocityY += vy.toFloat()
     }
 }

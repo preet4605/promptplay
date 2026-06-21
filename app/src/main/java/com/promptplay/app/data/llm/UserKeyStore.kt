@@ -7,6 +7,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+import com.promptplay.app.util.logging.AppLogger
+import com.promptplay.app.util.logging.LogDomain
+
 class UserKeyStore(context: Context) {
 
     /** Emits `true` when encrypted prefs had to be wiped and re-created.
@@ -17,8 +20,8 @@ class UserKeyStore(context: Context) {
     private val sharedPreferences = try {
         createEncryptedPrefs(context)
     } catch (e: Exception) {
-        android.util.Log.e(
-            "UserKeyStore",
+        AppLogger.e(
+            LogDomain.STORAGE,
             "Failed to initialize EncryptedSharedPreferences — will attempt recovery.",
             e
         )
@@ -26,8 +29,8 @@ class UserKeyStore(context: Context) {
             // ---- RECOVERY: delete corrupted prefs + stale keystore entry ----
             val prefsFile = java.io.File(context.filesDir.parentFile, "shared_prefs/api_keys_prefs.xml")
             if (prefsFile.exists()) {
-                android.util.Log.w(
-                    "UserKeyStore",
+                AppLogger.w(
+                    LogDomain.STORAGE,
                     "WIPING all stored API keys: deleting ${prefsFile.absolutePath} due to encryption failure. " +
                         "User will need to re-enter API keys."
                 )
@@ -41,8 +44,8 @@ class UserKeyStore(context: Context) {
             _keysWiped.value = true
             freshPrefs
         } catch (recoverEx: Exception) {
-            android.util.Log.e(
-                "UserKeyStore",
+            AppLogger.fatal(
+                LogDomain.STORAGE,
                 "Recovery also failed — falling back to unencrypted SharedPreferences.",
                 recoverEx
             )
@@ -57,6 +60,7 @@ class UserKeyStore(context: Context) {
     }
 
     fun saveKey(providerName: String, key: String) {
+        AppLogger.i(LogDomain.STORAGE, "Saving API Key for $providerName")
         sharedPreferences.edit().putString(providerName, key).apply()
     }
 
@@ -65,7 +69,52 @@ class UserKeyStore(context: Context) {
     }
 
     fun removeKey(providerName: String) {
+        AppLogger.i(LogDomain.STORAGE, "Removing API Key for $providerName")
         sharedPreferences.edit().remove(providerName).apply()
+    }
+
+    // --- New Settings Preferences ---
+
+    private val _themePreference = MutableStateFlow(sharedPreferences.getString("theme_preference", "System") ?: "System")
+    val themePreference: StateFlow<String> = _themePreference.asStateFlow()
+
+    fun setThemePreference(theme: String) {
+        sharedPreferences.edit().putString("theme_preference", theme).apply()
+        _themePreference.value = theme
+    }
+
+    private val _defaultTextProvider = MutableStateFlow(sharedPreferences.getString("default_text_provider", "") ?: "")
+    val defaultTextProvider: StateFlow<String> = _defaultTextProvider.asStateFlow()
+
+    fun setDefaultTextProvider(providerName: String) {
+        sharedPreferences.edit().putString("default_text_provider", providerName).apply()
+        _defaultTextProvider.value = providerName
+        // Also update provider_order for ProviderManager priority strategy
+        sharedPreferences.edit().putString("provider_order", providerName).apply()
+    }
+
+    private val _llmTemperature = MutableStateFlow(sharedPreferences.getFloat("llm_temperature", 0.7f))
+    val llmTemperature: StateFlow<Float> = _llmTemperature.asStateFlow()
+
+    fun setLlmTemperature(temp: Float) {
+        sharedPreferences.edit().putFloat("llm_temperature", temp).apply()
+        _llmTemperature.value = temp
+    }
+
+    private val _imageResolution = MutableStateFlow(sharedPreferences.getString("image_resolution", "1024x1024") ?: "1024x1024")
+    val imageResolution: StateFlow<String> = _imageResolution.asStateFlow()
+
+    fun setImageResolution(res: String) {
+        sharedPreferences.edit().putString("image_resolution", res).apply()
+        _imageResolution.value = res
+    }
+
+    fun getProviderModel(providerName: String): String? {
+        return sharedPreferences.getString("${providerName}_Model", null)
+    }
+
+    fun setProviderModel(providerName: String, model: String) {
+        sharedPreferences.edit().putString("${providerName}_Model", model).apply()
     }
 
     companion object {

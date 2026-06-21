@@ -31,7 +31,40 @@ import com.promptplay.app.data.llm.provider.*
 import com.promptplay.app.data.llm.routing.RoutingStrategy
 
 class AppContainer(private val context: Context) {
-    val httpEngine = OkHttp.create()
+    val httpEngine = OkHttp.create {
+        addInterceptor { chain ->
+            val request = chain.request()
+            val t1 = System.currentTimeMillis()
+            
+            // Mask Authorization headers
+            val maskedHeaders = request.headers.newBuilder().apply {
+                if (get("Authorization") != null) set("Authorization", "***")
+                if (get("x-api-key") != null) set("x-api-key", "***")
+                if (get("api-key") != null) set("api-key", "***")
+            }.build()
+            
+            com.promptplay.app.util.logging.AppLogger.v(
+                com.promptplay.app.util.logging.LogDomain.NETWORK,
+                "--> ${request.method} ${request.url}\nHeaders: $maskedHeaders"
+            )
+
+            try {
+                val response = chain.proceed(request)
+                val t2 = System.currentTimeMillis()
+                com.promptplay.app.util.logging.AppLogger.v(
+                    com.promptplay.app.util.logging.LogDomain.NETWORK,
+                    "<-- ${response.code} ${response.message} ${response.request.url} (${t2 - t1}ms)"
+                )
+                response
+            } catch (e: Exception) {
+                com.promptplay.app.util.logging.AppLogger.e(
+                    com.promptplay.app.util.logging.LogDomain.NETWORK,
+                    "<-- HTTP FAILED: ${request.url}", e
+                )
+                throw e
+            }
+        }
+    }
     val httpClient = HttpClient(httpEngine) {
         install(ContentNegotiation) {
             json(Json {
@@ -45,34 +78,7 @@ class AppContainer(private val context: Context) {
     val userKeyStore = UserKeyStore(context)
     
     val providerManager = ProviderManager(
-        providers = listOf(
-            GroqProvider(httpEngine) { userKeyStore.getKey("Groq") },
-            CerebrasProvider(httpEngine) { userKeyStore.getKey("Cerebras") },
-            NvidiaNimProvider(httpEngine) { userKeyStore.getKey("NVIDIA NIM") },
-            DeepInfraProvider(httpEngine) { userKeyStore.getKey("DeepInfra") },
-            MistralProvider(httpEngine) { userKeyStore.getKey("Mistral") },
-            GitHubModelsProvider(httpEngine) { userKeyStore.getKey("GitHub Models") },
-            CohereProvider(httpEngine) { userKeyStore.getKey("Cohere") },
-            FireworksProvider(httpEngine) { userKeyStore.getKey("Fireworks AI") },
-            TogetherProvider(httpEngine) { userKeyStore.getKey("Together AI") },
-            DatabricksProvider(httpEngine) { userKeyStore.getKey("Databricks") },
-            XAiProvider(httpEngine) { userKeyStore.getKey("xAI") },
-            UpstageProvider(httpEngine) { userKeyStore.getKey("Upstage") },
-            Ai21Provider(httpEngine) { userKeyStore.getKey("AI21") },
-            CloudflareProvider(httpEngine, accountId = userKeyStore.getKey("CloudflareAccountId") ?: "") { userKeyStore.getKey("Cloudflare") },
-            OpenRouterProvider(httpEngine) { userKeyStore.getKey("OpenRouter") },
-            HuggingFaceProvider(httpEngine) { userKeyStore.getKey("HuggingFace") },
-            OllamaCloudProvider(httpEngine) { userKeyStore.getKey("Ollama Cloud") },
-            OpenCodeZenProvider(httpEngine) { userKeyStore.getKey("OpenCode Zen") },
-            AgnesAIProvider(httpEngine) { userKeyStore.getKey("Agnes AI") },
-            RekaProvider(httpEngine) { userKeyStore.getKey("Reka") },
-            GeminiProvider(httpEngine) { userKeyStore.getKey("Google (Gemini)") },
-            VoyageProvider(httpEngine) { userKeyStore.getKey("Voyage AI") },
-            OvhAiProvider(httpEngine) { null },
-            KiloGatewayProvider(httpEngine) { null },
-            LLM7Provider(httpEngine),
-            PollinationsTextProvider(httpEngine)
-        ),
+        providers = LlmProviderFactory.createProviders(httpEngine, userKeyStore),
         keyStore = userKeyStore,
         strategy = RoutingStrategy.FASTEST
     )
@@ -87,17 +93,20 @@ class AppContainer(private val context: Context) {
         assetCache = assetCache
     )
     
-    val huggingFaceImageGenerator = HuggingFaceImageGenerator(
+    val cloudflareImageGenerator = com.promptplay.app.data.assets.CloudflareImageGenerator(
         httpClient = httpClient,
         assetCache = assetCache,
         keyStore = userKeyStore,
         fallbackGenerator = pollinationsImageGenerator
     )
     
-    val imageGenerator: ImageGenerator = huggingFaceImageGenerator
+    val imageGenerator: ImageGenerator = cloudflareImageGenerator
     val variantImageGenerator = VariantImageGenerator(imageGenerator, assetCache)
     
-    val huggingFace3DGenerator = HuggingFace3DGenerator(httpClient, userKeyStore.getKey("HuggingFace") ?: "")
+    val sfxGenerator: com.promptplay.app.domain.api.SfxGenerator = com.promptplay.app.data.assets.FreesoundSfxGenerator(httpClient, assetCache, userKeyStore)
+
+    
+    val huggingFace3DGenerator = HuggingFace3DGenerator(httpClient)
     
     val templateRepository = TemplateRepository(context)
     

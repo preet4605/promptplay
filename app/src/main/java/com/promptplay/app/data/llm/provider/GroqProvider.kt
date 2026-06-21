@@ -9,7 +9,7 @@ class GroqProvider(
     engine = engine,
     providerName = "Groq",
     providerBaseUrl = "https://api.groq.com/openai/v1/chat/completions",
-    defaultModel = "llama-3.3-70b-versatile",
+    defaultModels = listOf("openai/gpt-oss-120b", "qwen/qwen3-32b", "qwen/qwen3.6-27b", "openai/gpt-oss-safeguard-20b", "openai/gpt-oss-20b", "meta-llama/llama-4-scout-17b-16e-instruct"),
     requiresKey = true,
     apiKeyProvider = apiKeyProvider
 )

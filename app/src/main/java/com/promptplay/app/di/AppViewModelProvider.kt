@@ -25,7 +25,8 @@ object AppViewModelProvider {
         }
         initializer {
             PromptViewModel(
-                sessionManager = promptPlayApplication().container.gameDesignSessionManager
+                sessionManager = promptPlayApplication().container.gameDesignSessionManager,
+                providerManager = promptPlayApplication().container.providerManager
             )
         }
         initializer {
@@ -38,7 +39,9 @@ object AppViewModelProvider {
             VariantViewModel(
                 sessionManager = promptPlayApplication().container.gameDesignSessionManager,
                 variantGenerator = promptPlayApplication().container.variantImageGenerator,
-                planner = promptPlayApplication().container.gamePlanner
+                sfxGenerator = promptPlayApplication().container.sfxGenerator,
+                planner = promptPlayApplication().container.gamePlanner,
+                model3DGenerator = promptPlayApplication().container.huggingFace3DGenerator
             )
         }
         initializer {
@@ -67,7 +70,8 @@ object AppViewModelProvider {
         initializer {
             AssetViewModel(
                 sessionManager = promptPlayApplication().container.gameDesignSessionManager,
-                variantImageGenerator = promptPlayApplication().container.variantImageGenerator
+                variantImageGenerator = promptPlayApplication().container.variantImageGenerator,
+                model3DGenerator = promptPlayApplication().container.huggingFace3DGenerator
             )
         }
         initializer {

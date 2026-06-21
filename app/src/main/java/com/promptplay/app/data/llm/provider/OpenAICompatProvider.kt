@@ -21,13 +21,15 @@ import kotlinx.serialization.json.Json
 
 open class OpenAICompatProvider(
     engine: HttpClientEngine,
-    private val providerName: String,
+    val providerName: String,
     private val providerBaseUrl: String,
-    private val defaultModel: String,
+    private val defaultModels: List<String>,
     private val requiresKey: Boolean,
     private val extraHeaders: Map<String, String> = emptyMap(),
     private val apiKeyProvider: () -> String? = { null }
 ) : LlmProvider {
+
+    var modelOverrideProvider: () -> String? = { null }
 
     private val httpClient = HttpClient(engine) {
         install(ContentNegotiation) {
@@ -38,12 +40,14 @@ open class OpenAICompatProvider(
         }
     }
 
-    override val config: ProviderConfig = ProviderConfig(
-        name = providerName,
-        baseUrl = providerBaseUrl,
-        model = defaultModel,
-        needsKey = requiresKey
-    )
+    override val config: ProviderConfig
+        get() = ProviderConfig(
+            name = providerName,
+            baseUrl = providerBaseUrl,
+            model = modelOverrideProvider()?.takeIf { it.isNotBlank() } ?: defaultModels.firstOrNull() ?: "",
+            fallbackModels = defaultModels,
+            needsKey = requiresKey
+        )
 
     override suspend fun chat(messages: List<ChatMessage>): Result<String> {
         return try {
@@ -59,43 +63,63 @@ open class OpenAICompatProvider(
                 )
             }
 
-            val request = ChatRequest(
-                model = config.model,
-                messages = dataMessages
-            )
+            val override = modelOverrideProvider()?.takeIf { it.isNotBlank() }
+            val modelsToTry = if (override != null) listOf(override) else defaultModels
+            var lastResult: Result<String>? = null
 
-            val response = httpClient.post(config.baseUrl) {
-                contentType(ContentType.Application.Json)
-                if (requiresKey && !apiKey.isNullOrBlank()) {
-                    header(HttpHeaders.Authorization, "Bearer $apiKey")
-                }
-                extraHeaders.forEach { (key, value) ->
-                    header(key, value)
-                }
-                setBody(request)
-            }
+            for (currentModel in modelsToTry) {
+                val request = ChatRequest(
+                    model = currentModel,
+                    messages = dataMessages
+                )
 
-            when (response.status) {
-                HttpStatusCode.OK -> {
-                    val chatResponse = response.body<ChatResponse>()
-                    val content = chatResponse.choices.firstOrNull()?.message?.content
-                        ?: return Result.failure(UnknownLlmException("Empty response from $providerName"))
-                    Result.success(content)
+                val response = httpClient.post(config.baseUrl) {
+                    contentType(ContentType.Application.Json)
+                    if (requiresKey && !apiKey.isNullOrBlank()) {
+                        header(HttpHeaders.Authorization, "Bearer $apiKey")
+                    }
+                    extraHeaders.forEach { (key, value) ->
+                        header(key, value)
+                    }
+                    setBody(request)
                 }
-                HttpStatusCode.Unauthorized -> Result.failure(UnauthorizedException())
-                HttpStatusCode.PaymentRequired -> Result.failure(PaymentRequiredException())
-                HttpStatusCode.Forbidden -> Result.failure(ModelAccessForbiddenException())
-                HttpStatusCode.NotFound -> Result.failure(ModelNotFoundException())
-                HttpStatusCode.PayloadTooLarge -> Result.failure(PayloadTooLargeException())
-                HttpStatusCode.TooManyRequests -> {
-                    val retryAfterStr = response.headers[HttpHeaders.RetryAfter]
-                    val retryAfterInt = retryAfterStr?.toIntOrNull()
-                    Result.failure(RateLimitException(retryAfterSeconds = retryAfterInt))
+
+                when (response.status) {
+                    HttpStatusCode.OK -> {
+                        val chatResponse = response.body<ChatResponse>()
+                        val content = chatResponse.choices.firstOrNull()?.message?.content
+                        if (content != null) {
+                            return Result.success(content)
+                        } else {
+                            lastResult = Result.failure(UnknownLlmException("Empty response from $providerName on model $currentModel"))
+                        }
+                    }
+                    HttpStatusCode.Unauthorized -> return Result.failure(UnauthorizedException())
+                    HttpStatusCode.PaymentRequired -> return Result.failure(PaymentRequiredException())
+                    HttpStatusCode.Forbidden -> return Result.failure(ModelAccessForbiddenException())
+                    HttpStatusCode.NotFound -> {
+                        lastResult = Result.failure(ModelNotFoundException())
+                        continue
+                    }
+                    HttpStatusCode.PayloadTooLarge -> return Result.failure(PayloadTooLargeException())
+                    HttpStatusCode.TooManyRequests -> {
+                        val retryAfterStr = response.headers[HttpHeaders.RetryAfter]
+                        val retryAfterInt = retryAfterStr?.toIntOrNull()
+                        lastResult = Result.failure(RateLimitException(retryAfterSeconds = retryAfterInt))
+                        continue
+                    }
+                    HttpStatusCode.RequestTimeout,
+                    HttpStatusCode.InternalServerError, HttpStatusCode.ServiceUnavailable, HttpStatusCode.BadGateway, HttpStatusCode.GatewayTimeout -> {
+                        lastResult = Result.failure(ServerErrorException())
+                        continue
+                    }
+                    else -> {
+                        lastResult = Result.failure(UnknownLlmException("HTTP ${response.status.value}: ${response.status.description}"))
+                        continue
+                    }
                 }
-                HttpStatusCode.RequestTimeout,
-                HttpStatusCode.InternalServerError, HttpStatusCode.ServiceUnavailable, HttpStatusCode.BadGateway, HttpStatusCode.GatewayTimeout -> Result.failure(ServerErrorException())
-                else -> Result.failure(UnknownLlmException("HTTP ${response.status.value}: ${response.status.description}"))
             }
+            return lastResult ?: Result.failure(UnknownLlmException("No models available to try"))
         } catch (e: Exception) {
             Result.failure(e)
         }

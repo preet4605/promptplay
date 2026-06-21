@@ -23,6 +23,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -49,6 +51,7 @@ fun PromptPlayPrimaryButton(
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(targetValue = if (isPressed) 0.95f else 1f, label = "scale")
     val alpha by animateFloatAsState(targetValue = if (isPressed) 0.8f else 1f, label = "alpha")
+    val haptic = LocalHapticFeedback.current
 
     val backgroundModifier = if (enabled) {
         Modifier.background(PrimaryGradient, shape)
@@ -69,7 +72,10 @@ fun PromptPlayPrimaryButton(
                 indication = null, // Disable default ripple
                 enabled = enabled,
                 role = Role.Button,
-                onClick = onClick
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onClick()
+                }
             )
             .defaultMinSize(
                 minWidth = ButtonDefaults.MinWidth,
@@ -103,6 +109,7 @@ fun PromptPlaySecondaryButton(
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(targetValue = if (isPressed) 0.95f else 1f, label = "scale")
     val alpha by animateFloatAsState(targetValue = if (isPressed) 0.8f else 1f, label = "alpha")
+    val haptic = LocalHapticFeedback.current
 
     val containerColor = if (enabled) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
     val contentColor = if (enabled) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
@@ -118,7 +125,10 @@ fun PromptPlaySecondaryButton(
                 indication = null,
                 enabled = enabled,
                 role = Role.Button,
-                onClick = onClick
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onClick()
+                }
             )
             .defaultMinSize(
                 minWidth = ButtonDefaults.MinWidth,
@@ -151,9 +161,13 @@ fun PromptPlayOutlinedButton(
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(targetValue = if (isPressed) 0.95f else 1f, label = "scale")
     val alpha by animateFloatAsState(targetValue = if (isPressed) 0.8f else 1f, label = "alpha")
+    val haptic = LocalHapticFeedback.current
 
     OutlinedButton(
-        onClick = onClick,
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            onClick()
+        },
         modifier = modifier
             .scale(scale)
             .alpha(alpha),

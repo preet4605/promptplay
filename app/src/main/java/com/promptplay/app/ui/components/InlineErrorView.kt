@@ -1,5 +1,6 @@
 package com.promptplay.app.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -34,6 +35,39 @@ fun InlineErrorView(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(bottom = 12.dp)
             )
+            
+            if (error is AppError.ProviderExhausted && error.diagnostics.isNotEmpty()) {
+                androidx.compose.foundation.layout.Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp)
+                        .background(
+                            MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.1f), 
+                            androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+                        )
+                        .padding(12.dp)
+                ) {
+                    Text("Diagnostic Details:", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.padding(bottom = 8.dp))
+                    error.diagnostics.forEach { diag ->
+                        Row(modifier = Modifier.padding(vertical = 2.dp)) {
+                            val color = if (diag.status == com.promptplay.app.util.DiagnosticStatus.ATTEMPTED) 
+                                MaterialTheme.colorScheme.error 
+                            else 
+                                MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f)
+                            Text(
+                                text = "• ${diag.providerName}: ", 
+                                style = MaterialTheme.typography.labelSmall, 
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            Text(
+                                text = diag.reason, 
+                                style = MaterialTheme.typography.labelSmall, 
+                                color = color
+                            )
+                        }
+                    }
+                }
+            }
             
             Button(
                 onClick = onRetry,

@@ -16,7 +16,7 @@ data class ChatRequest(
     @SerialName("response_format")
     val responseFormat: ResponseFormat? = null,
     @SerialName("stream")
-    val stream: Boolean? = null
+    val stream: Boolean? = false
 )
 
 @Serializable

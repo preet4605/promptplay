@@ -1,20 +1,20 @@
 -- Merging decision tree log ---
 provider#androidx.core.content.FileProvider
-INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:31:9-39:20
+INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:30:9-38:20
 	android:grantUriPermissions
-		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:35:13-47
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:34:13-47
 	android:authorities
 		INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml
-		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:33:13-64
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:32:13-64
 	android:exported
-		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:34:13-37
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:33:13-37
 	android:name
-		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:32:13-62
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:31:13-62
 manifest
-ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:2:1-42:12
-INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:2:1-42:12
-INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:2:1-42:12
-INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:2:1-42:12
+ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:2:1-41:12
+INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:2:1-41:12
+INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:2:1-41:12
+INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:2:1-41:12
 MERGED from [androidx.navigation:navigation-common:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/06aaf85ce761bca878093fdf9f33b692/transformed/navigation-common-2.8.1/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.navigation:navigation-runtime:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/4176ada38d8cba534569f4bfe3bfe519/transformed/navigation-runtime-2.8.1/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.navigation:navigation-common-ktx:2.8.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/8229b764d155ea67029136ce1e34dcaa/transformed/navigation-common-ktx-2.8.1/AndroidManifest.xml:2:1-7:12
@@ -104,7 +104,8 @@ ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/And
 	android:name
 		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:6:22-76
 application
-ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:8:5-40:19
+ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:8:5-39:19
+INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:8:5-39:19
 MERGED from [androidx.compose.ui:ui-test-manifest:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/9ee9c363351eb93fb9d7586ed42fbbb8/transformed/ui-test-manifest-1.8.2/AndroidManifest.xml:22:5-27:19
 MERGED from [androidx.compose.ui:ui-test-manifest:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/9ee9c363351eb93fb9d7586ed42fbbb8/transformed/ui-test-manifest-1.8.2/AndroidManifest.xml:22:5-27:19
 MERGED from [androidx.compose.ui:ui-tooling-android:1.8.2] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/66034d0a0dc48726b7a37338e3fe892f/transformed/ui-tooling-release/AndroidManifest.xml:22:5-26:19
@@ -122,7 +123,7 @@ MERGED from [androidx.profileinstaller:profileinstaller:1.4.1] /data/data/com.te
 MERGED from [androidx.startup:startup-runtime:1.1.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7515f2254a375cd7b7860360dc6656a0/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
 MERGED from [androidx.startup:startup-runtime:1.1.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/7515f2254a375cd7b7860360dc6656a0/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
 	android:extractNativeLibs
-		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:19:9-41
+		INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml
 	android:appComponentFactory
 		ADDED from [androidx.core:core:1.13.1] /data/data/com.termux/files/home/.gradle/caches/8.11/transforms/02c53e047beaf90540e645b32cb9e9c0/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
 	android:supportsRtl
@@ -134,7 +135,7 @@ MERGED from [androidx.startup:startup-runtime:1.1.1] /data/data/com.termux/files
 	android:roundIcon
 		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:15:9-54
 	tools:targetApi
-		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:20:9-29
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:19:9-29
 	android:icon
 		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:14:9-43
 	android:allowBackup
@@ -148,29 +149,29 @@ MERGED from [androidx.startup:startup-runtime:1.1.1] /data/data/com.termux/files
 	android:name
 		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:9:9-46
 activity#com.promptplay.app.MainActivity
-ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:21:9-29:20
+ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:20:9-28:20
 	android:exported
-		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:23:13-36
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:22:13-36
 	android:theme
-		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:24:13-54
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:23:13-54
 	android:name
-		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:22:13-41
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:21:13-41
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:25:13-28:29
+ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:24:13-27:29
 action#android.intent.action.MAIN
-ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:26:17-69
+ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:25:17-69
 	android:name
-		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:26:25-66
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:25:25-66
 category#android.intent.category.LAUNCHER
-ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:27:17-77
+ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:26:17-77
 	android:name
-		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:27:27-74
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:26:27-74
 meta-data#android.support.FILE_PROVIDER_PATHS
-ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:36:13-38:53
+ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:35:13-37:53
 	android:resource
-		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:38:17-50
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:37:17-50
 	android:name
-		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:37:17-67
+		ADDED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml:36:17-67
 uses-sdk
 INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /data/data/com.termux/files/home/projects/promptplay/app/src/main/AndroidManifest.xml

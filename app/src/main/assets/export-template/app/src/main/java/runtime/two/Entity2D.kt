@@ -20,9 +20,12 @@ class Entity2D(
     var isSolid: Boolean = false,
     var isTrigger: Boolean = false,
     var assetId: String? = null,
+    var text: String? = null,
     val tags: MutableSet<String> = mutableSetOf(),
     var parent: Entity2D? = null,
-    val children: MutableList<Entity2D> = mutableListOf()
+    val children: MutableList<Entity2D> = mutableListOf(),
+    var velocityX: Float = 0f,
+    var velocityY: Float = 0f
 ) {
     fun addChild(child: Entity2D) {
         child.parent = this

@@ -9,7 +9,7 @@ class RekaProvider(
     engine = engine,
     providerName = "Reka",
     providerBaseUrl = "https://api.reka.ai/v1/chat/completions",
-    defaultModel = "reka-flash-3",
+    defaultModels = listOf("reka-core", "reka-flash", "reka-edge"),
     requiresKey = true,
     apiKeyProvider = apiKeyProvider
 )

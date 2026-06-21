@@ -23,7 +23,8 @@ data class AssetUiState(
 
 class AssetViewModel(
     private val sessionManager: com.promptplay.app.domain.session.GameDesignSessionManager,
-    private val variantImageGenerator: VariantImageGenerator
+    private val variantImageGenerator: VariantImageGenerator,
+    private val model3DGenerator: com.promptplay.app.data.assets3d.HuggingFace3DGenerator
 ) : ViewModel() {
     private val _assets = MutableStateFlow<Map<AssetType, List<GeneratedAsset>>>(emptyMap())
     private val _selectedTab = MutableStateFlow(AssetType.IMAGE)
@@ -220,5 +221,32 @@ class AssetViewModel(
         current[type] = list
         _assets.value = current
         saveAssetsToSession()
+    }
+
+    fun generate3DAsset(baseAsset: GeneratedAsset) {
+        viewModelScope.launch {
+            try {
+                val imageFile = java.io.File(java.net.URI(baseAsset.localPath))
+                val outputFile = java.io.File(imageFile.parentFile, "${baseAsset.id}.glb")
+                val result = model3DGenerator.generate3DFromImage(imageFile, outputFile)
+                if (result.isSuccess) {
+                    val model3DAsset = baseAsset.copy(
+                        id = "${baseAsset.id}_3d",
+                        type = AssetType.MODEL_3D,
+                        localPath = outputFile.toURI().toString()
+                    )
+                    val current = _assets.value.toMutableMap()
+                    val list = current[AssetType.MODEL_3D]?.toMutableList() ?: mutableListOf()
+                    list.add(model3DAsset)
+                    current[AssetType.MODEL_3D] = list
+                    _assets.value = current
+                    saveAssetsToSession()
+                } else {
+                    android.util.Log.e("AssetViewModel", "Failed to generate 3D model", result.exceptionOrNull())
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("AssetViewModel", "Error starting 3D generation", e)
+            }
+        }
     }
 }

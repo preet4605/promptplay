@@ -45,11 +45,15 @@ fun PromptPlayNavigation(
     navController: NavHostController,
     modifier: Modifier = Modifier
 ) {
-    NavHost(
-        navController = navController,
-        startDestination = HomeRoute,
-        modifier = modifier
-    ) {
+    androidx.compose.material3.Surface(color = com.promptplay.app.ui.theme.Void, modifier = modifier.fillMaxSize()) {
+        NavHost(
+            navController = navController,
+            startDestination = HomeRoute,
+            enterTransition = { fadeIn(tween(120)) },
+            exitTransition = { fadeOut(tween(120)) },
+            popEnterTransition = { fadeIn(tween(120)) },
+            popExitTransition = { fadeOut(tween(120)) }
+        ) {
         composable<HomeRoute> {
             val viewModel: com.promptplay.app.ui.screens.home.HomeViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = com.promptplay.app.di.AppViewModelProvider.Factory)
             HomeScreen(
@@ -59,10 +63,7 @@ fun PromptPlayNavigation(
                 viewModel = viewModel
             )
         }
-        composable<PromptRoute>(
-            enterTransition = { slideInHorizontally(initialOffsetX = { 1000 }, animationSpec = tween(300)) + fadeIn() },
-            exitTransition = { slideOutHorizontally(targetOffsetX = { -1000 }, animationSpec = tween(300)) + fadeOut() }
-        ) {
+        composable<PromptRoute> {
             val viewModel: com.promptplay.app.ui.screens.prompt.PromptViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = com.promptplay.app.di.AppViewModelProvider.Factory)
             PromptScreen(
                 onNavigateToPlanning = { sessionId -> navController.navigate(PlanningRoute(sessionId)) },
@@ -70,10 +71,7 @@ fun PromptPlayNavigation(
                 viewModel = viewModel
             )
         }
-        composable<PlanningRoute>(
-            enterTransition = { slideInHorizontally(initialOffsetX = { 1000 }, animationSpec = tween(300)) + fadeIn() },
-            exitTransition = { slideOutHorizontally(targetOffsetX = { -1000 }, animationSpec = tween(300)) + fadeOut() }
-        ) { backStackEntry ->
+        composable<PlanningRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<PlanningRoute>()
             val viewModel: com.promptplay.app.ui.screens.planning.PlanningViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = com.promptplay.app.di.AppViewModelProvider.Factory)
             PlanningScreen(
@@ -174,4 +172,5 @@ fun PromptPlayNavigation(
             )
         }
     }
+}
 }

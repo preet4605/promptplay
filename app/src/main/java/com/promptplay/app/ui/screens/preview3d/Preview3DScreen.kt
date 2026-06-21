@@ -47,9 +47,10 @@ fun Preview3DScreen(
         }
     }
     
-    DisposableEffect(lifecycleOwner, glbFile) {
-        val sv = SurfaceView(context)
-        val renderer = Game3DRenderer(context, sv, glbFile)
+    val surfaceView = remember { SurfaceView(context) }
+
+    DisposableEffect(lifecycleOwner, glbFile, surfaceView) {
+        val renderer = Game3DRenderer(context, surfaceView, glbFile)
         lifecycleOwner.lifecycle.addObserver(renderer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(renderer)
@@ -59,7 +60,7 @@ fun Preview3DScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(Color.DarkGray)) {
         AndroidView(
-            factory = { ctx -> SurfaceView(ctx) },
+            factory = { surfaceView },
             modifier = Modifier
                 .fillMaxSize()
                 .pointerInput(Unit) {

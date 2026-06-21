@@ -13,6 +13,7 @@
 /data/data/com.termux/files/home/projects/promptplay/app/src/test/java/com/promptplay/app/domain/model/SerializationTest.kt
 /data/data/com.termux/files/home/projects/promptplay/app/src/test/java/com/promptplay/app/data/project/ProjectRepositoryImplTest.kt
 /data/data/com.termux/files/home/projects/promptplay/app/src/test/java/com/promptplay/app/domain/planner/DesignPromptBuilderTest.kt
+/data/data/com.termux/files/home/projects/promptplay/app/src/test/java/com/promptplay/app/domain/planner/GamePlannerAdversarialTest.kt
 /data/data/com.termux/files/home/projects/promptplay/app/src/test/java/com/promptplay/app/data/llm/provider/GeminiProviderTest.kt
 /data/data/com.termux/files/home/projects/promptplay/app/src/test/java/com/promptplay/app/data/assets/ProceduralSfxGeneratorTest.kt
 /data/data/com.termux/files/home/projects/promptplay/app/src/test/java/com/promptplay/app/data/llm/provider/HuggingFaceProviderTest.kt

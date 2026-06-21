@@ -9,7 +9,7 @@ class OpenRouterProvider(
     engine = engine,
     providerName = "OpenRouter",
     providerBaseUrl = "https://openrouter.ai/api/v1/chat/completions",
-    defaultModel = "anthropic/claude-3-haiku",
+    defaultModels = listOf("deepseek/deepseek-chat-v3-0324:free", "qwen/qwen3-235b-a22b:free", "meta-llama/llama-4-maverick:free", "openrouter/free"),
     requiresKey = true,
     apiKeyProvider = apiKeyProvider
 )

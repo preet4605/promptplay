@@ -20,6 +20,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -45,11 +46,16 @@ import androidx.compose.ui.unit.dp
 import com.promptplay.app.data.llm.ProviderHealth
 import com.promptplay.app.data.llm.ProviderStatus
 import com.promptplay.app.ui.components.PromptPlayPrimaryButton
-import com.promptplay.app.ui.components.glassmorphism
+import com.promptplay.app.ui.components.GlassCard
+import com.promptplay.app.ui.components.SegmentedControl
+import com.promptplay.app.ui.components.SegmentOption
+import com.promptplay.app.ui.components.GradientSlider
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
+    onBack: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -76,234 +82,321 @@ fun SettingsScreen(
         )
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Text(
-            text = "Settings",
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        
-        Text(
-            text = "LLM Providers",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        AccordionHeader(
-            title = "Keyless Providers",
-            isExpanded = isKeylessExpanded,
-            onClick = { isKeylessExpanded = !isKeylessExpanded }
-        )
-        
-        AnimatedVisibility(visible = isKeylessExpanded) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                uiState.keylessProviders.forEach { provider ->
-                    KeylessProviderSection(provider = provider, viewModel = viewModel)
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Settings") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
                 }
-            }
+            )
         }
-
-        AccordionHeader(
-            title = "API Key Providers",
-            isExpanded = isApiKeyExpanded,
-            onClick = { isApiKeyExpanded = !isApiKeyExpanded }
-        )
-
-        AnimatedVisibility(visible = isApiKeyExpanded) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                uiState.apiKeyProviders.forEach { provider ->
-                    ProviderSection(provider = provider, viewModel = viewModel)
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            PromptPlayPrimaryButton(
-                onClick = { viewModel.clearKeys() },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("Clear Keys")
-            }
-            PromptPlayPrimaryButton(
-                onClick = { viewModel.testProviders() },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("Test All")
-            }
-        }
-
-        if (uiState.isTesting) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-        }
-
-        uiState.testSummary?.let { summary ->
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .glassmorphism(shape = RoundedCornerShape(16.dp))
-                    .padding(16.dp)
-            ) {
-                Text(
-                    text = "Test Summary",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = summary,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        
-        Spacer(modifier = Modifier.height(16.dp))
-        
-        // Appearance & Performance Section
-        Text(
-            text = "Appearance & Performance",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
+    ) { paddingValues ->
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .glassmorphism(shape = RoundedCornerShape(16.dp))
+            modifier = modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(text = "Performance Mode", style = MaterialTheme.typography.bodyLarge)
-                Switch(
-                    checked = uiState.isPerformanceMode,
-                    onCheckedChange = { viewModel.togglePerformanceMode(it) }
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(text = "High Contrast Mode", style = MaterialTheme.typography.bodyLarge)
-                Switch(
-                    checked = uiState.isHighContrastMode,
-                    onCheckedChange = { viewModel.toggleHighContrastMode(it) }
-                )
-            }
-        }
-        
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Storage Section
-        Text(
-            text = "Storage",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .glassmorphism(shape = RoundedCornerShape(16.dp))
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
+            
             Text(
-                text = String.format("Cache Size: %.2f MB", uiState.cacheSizeMb),
-                style = MaterialTheme.typography.bodyLarge
-            )
-            Text(
-                text = "Clear Cache",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable {
-                        viewModel.clearCache()
-                        Toast.makeText(context, "Cache Cleared", Toast.LENGTH_SHORT).show()
-                    }
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-            )
-        }
-        
-        Spacer(modifier = Modifier.height(16.dp))
-        
-        // Logs
-        PromptPlayPrimaryButton(
-            onClick = {
-                val sendIntent = Intent().apply {
-                    action = Intent.ACTION_SEND
-                    putExtra(Intent.EXTRA_TEXT, "Exported PromptPlay Logs: (Logs feature coming soon)")
-                    type = "text/plain"
-                }
-                context.startActivity(Intent.createChooser(sendIntent, "Export Logs"))
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Icon(Icons.Default.Share, contentDescription = "Export icon", modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("Export Logs")
-        }
-
-        Spacer(modifier = Modifier.height(32.dp))
-        
-        // About Section
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = "About PromptPlay",
+                text = "LLM Providers",
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.primary
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = uiState.appVersion,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+
+            AccordionHeader(
+                title = "Keyless Providers",
+                isExpanded = isKeylessExpanded,
+                onClick = { isKeylessExpanded = !isKeylessExpanded }
             )
+            
+            AnimatedVisibility(visible = isKeylessExpanded) {
+                Column {
+                    uiState.keylessProviders.forEach { provider ->
+                        KeylessProviderSection(provider = provider, viewModel = viewModel)
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+                }
+            }
+
+            AccordionHeader(
+                title = "API Key Providers",
+                isExpanded = isApiKeyExpanded,
+                onClick = { isApiKeyExpanded = !isApiKeyExpanded }
+            )
+
+            AnimatedVisibility(visible = isApiKeyExpanded) {
+                Column {
+                    uiState.apiKeyProviders.forEach { provider ->
+                        ProviderSection(provider = provider, uiState = uiState, viewModel = viewModel)
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+                }
+            }
+
             Spacer(modifier = Modifier.height(16.dp))
+
+            // App Theme
+            Text(
+                text = "App Theme",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            SegmentedControl(
+                options = listOf(
+                    SegmentOption("System", "System"),
+                    SegmentOption("Light", "Light"),
+                    SegmentOption("Dark", "Dark")
+                ),
+                selected = uiState.themePreference,
+                onSelect = { viewModel.setThemePreference(it) },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Generation Defaults
+            Text(
+                text = "Generation Defaults",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            GlassCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                // Default Provider Dropdown (Simple version using OutlinedTextField)
+                OutlinedTextField(
+                    value = uiState.defaultTextProvider,
+                    onValueChange = { viewModel.setDefaultTextProvider(it) },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Default Text Provider (Exact Name)") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp)
+                )
+
+                // Temperature Slider
+                Text(text = "Temperature: ${String.format("%.2f", uiState.llmTemperature)}")
+                GradientSlider(
+                    value = uiState.llmTemperature,
+                    onValueChange = { viewModel.setLlmTemperature(it) },
+                    valueRange = 0f..2f
+                )
+
+                // Resolution
+                OutlinedTextField(
+                    value = uiState.imageResolution,
+                    onValueChange = { viewModel.setImageResolution(it) },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Default Image Resolution") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp)
+                )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Freesound Configuration
+            Text(
+                text = "Freesound API",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            GlassCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                OutlinedTextField(
+                    value = uiState.freesoundApiKey,
+                    onValueChange = { viewModel.updateFreesoundApiKey(it) },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Freesound API Key") },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    shape = RoundedCornerShape(12.dp)
+                )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Text(
-                    text = "Privacy Policy",
-                    style = MaterialTheme.typography.bodySmall.copy(textDecoration = TextDecoration.Underline),
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.minimumInteractiveComponentSize().clickable {
-                        Toast.makeText(context, "Privacy Policy opening...", Toast.LENGTH_SHORT).show()
-                    }
-                )
-                Text(
-                    text = "Terms of Service",
-                    style = MaterialTheme.typography.bodySmall.copy(textDecoration = TextDecoration.Underline),
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.minimumInteractiveComponentSize().clickable {
-                        Toast.makeText(context, "Terms of Service opening...", Toast.LENGTH_SHORT).show()
-                    }
-                )
+                OutlinedButton(
+                    onClick = { viewModel.clearKeys() },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Clear Keys", color = com.promptplay.app.ui.theme.AccentCyan)
+                }
+                PromptPlayPrimaryButton(
+                    onClick = { viewModel.testProviders() },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Test All")
+                }
             }
+
+            if (uiState.isTesting) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+            }
+            
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            // Appearance & Performance Section
+            Text(
+                text = "Appearance & Performance",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            GlassCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(text = "Performance Mode", style = MaterialTheme.typography.bodyLarge)
+                    Switch(
+                        checked = uiState.isPerformanceMode,
+                        onCheckedChange = { viewModel.togglePerformanceMode(it) }
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(text = "High Contrast Mode", style = MaterialTheme.typography.bodyLarge)
+                    Switch(
+                        checked = uiState.isHighContrastMode,
+                        onCheckedChange = { viewModel.toggleHighContrastMode(it) },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = com.promptplay.app.ui.theme.AccentCyan,
+                            checkedTrackColor = com.promptplay.app.ui.theme.AccentViolet.copy(alpha = 0.5f)
+                        )
+                    )
+                }
+                }
+            }
+            
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Storage Section
+            Text(
+                text = "Storage",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            GlassCard(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                Text(
+                    text = String.format("Cache Size: %.2f MB", uiState.cacheSizeMb),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                Text(
+                    text = "Clear Cache",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable {
+                            viewModel.clearCache()
+                            Toast.makeText(context, "Cache Cleared", Toast.LENGTH_SHORT).show()
+                        }
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+                }
+            }
+            
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            // Logs
+            PromptPlayPrimaryButton(
+                onClick = {
+                    viewModel.exportLogs(context) { uri ->
+                        val sendIntent = Intent().apply {
+                            action = Intent.ACTION_SEND
+                            putExtra(Intent.EXTRA_STREAM, uri)
+                            type = "application/zip"
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        context.startActivity(Intent.createChooser(sendIntent, "Export Logs"))
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.Share, contentDescription = "Export icon", modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Export Logs")
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+            
+            // About Section
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "About PromptPlay",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = uiState.appVersion,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                    Text(
+                        text = "Privacy Policy",
+                        style = MaterialTheme.typography.bodySmall.copy(textDecoration = TextDecoration.Underline),
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clickable {
+                                try { uriHandler.openUri("https://promptplay.app/privacy") } catch (e: Exception) {}
+                            }
+                    )
+                    Text(
+                        text = "Terms of Service",
+                        style = MaterialTheme.typography.bodySmall.copy(textDecoration = TextDecoration.Underline),
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clickable {
+                                try { uriHandler.openUri("https://promptplay.app/terms") } catch (e: Exception) {}
+                            }
+                    )
+                }
+            }
+            
+            Spacer(modifier = Modifier.height(32.dp))
         }
-        
-        Spacer(modifier = Modifier.height(32.dp))
     }
 }
 @Composable
@@ -344,13 +437,11 @@ fun KeylessProviderSection(
     viewModel: SettingsViewModel
 ) {
     val context = LocalContext.current
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .glassmorphism(shape = RoundedCornerShape(16.dp))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -387,24 +478,24 @@ fun KeylessProviderSection(
                     .padding(horizontal = 8.dp, vertical = 4.dp)
             )
         }
+        }
     }
 }
 
 @Composable
 fun ProviderSection(
     provider: ProviderSetting,
+    uiState: SettingsUiState,
     viewModel: SettingsViewModel
 ) {
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
     
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .glassmorphism(shape = RoundedCornerShape(16.dp))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -469,7 +560,7 @@ fun ProviderSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (provider.key.isNotEmpty()) {
+            if (provider.key.isNotEmpty() || provider.name == "Custom API") {
                 Text(
                     text = "Test Connection",
                     style = MaterialTheme.typography.labelMedium,
@@ -533,6 +624,46 @@ fun ProviderSection(
             },
             shape = RoundedCornerShape(12.dp)
         )
+        
+        if (provider.name == "Cloudflare") {
+            OutlinedTextField(
+                value = uiState.cloudflareAccountId,
+                onValueChange = { viewModel.updateCloudflareAccountId(it) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Account ID") },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp)
+            )
+        }
+        
+        if (provider.name == "Custom API") {
+            OutlinedTextField(
+                value = uiState.customApiBaseUrl,
+                onValueChange = { viewModel.updateCustomApiBaseUrl(it) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Base URL (e.g., http://localhost:11434/v1/chat/completions)") },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp)
+            )
+            OutlinedTextField(
+                value = uiState.customApiModelName,
+                onValueChange = { viewModel.updateCustomApiModelName(it) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Model Name (Optional)") },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp)
+            )
+        } else {
+            OutlinedTextField(
+                value = provider.modelName,
+                onValueChange = { viewModel.updateProviderModel(provider.name, it) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Model Override (Optional)") },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp)
+            )
+        }
+        }
     }
 }
 @Composable
@@ -553,3 +684,10 @@ fun HealthIndicator(health: ProviderHealth?) {
             .background(color)
     )
 }
+
+fun Modifier.glassmorphism(
+    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(16.dp)
+): Modifier = this
+    .clip(shape)
+    .background(com.promptplay.app.ui.theme.PanelSurface)
+    .border(1.dp, com.promptplay.app.ui.theme.SurfaceBorder, shape)

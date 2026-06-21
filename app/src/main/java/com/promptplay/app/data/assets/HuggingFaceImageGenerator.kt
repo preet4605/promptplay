@@ -29,13 +29,14 @@ class HuggingFaceImageGenerator(
     private val fallbackGenerator: ImageGenerator
 ) : ImageGenerator {
 
-    private val defaultModel = "black-forest-labs/FLUX.1-schnell"
+    private val previewModel = "ByteDance/SDXL-Lightning"
+    private val highQualityModel = "black-forest-labs/FLUX.1-schnell"
 
-    override suspend fun generate(variants: List<Variant>): Result<List<GeneratedAsset>> = coroutineScope {
+    override suspend fun generate(variants: List<Variant>, quality: com.promptplay.app.domain.api.ImageQuality): Result<List<GeneratedAsset>> = coroutineScope {
         try {
             val deferredAssets = variants.map { variant ->
                 async {
-                    val result = generateSingle(variant.prompt, variant.seed)
+                    val result = generateSingle(variant.prompt, variant.seed, quality)
                     result.getOrThrow()
                 }
             }
@@ -45,13 +46,14 @@ class HuggingFaceImageGenerator(
         }
     }
 
-    override suspend fun generateSingle(prompt: String, seed: Int): Result<GeneratedAsset> {
+    override suspend fun generateSingle(prompt: String, seed: Int, quality: com.promptplay.app.domain.api.ImageQuality, id: String?): Result<GeneratedAsset> {
         val token = keyStore.getKey("HuggingFace")
         if (token.isNullOrBlank()) {
-            return fallbackGenerator.generateSingle(prompt, seed)
+            return fallbackGenerator.generateSingle(prompt, seed, quality, id)
         }
 
-        val url = "https://api-inference.huggingface.co/models/$defaultModel"
+        val model = if (quality == com.promptplay.app.domain.api.ImageQuality.PREVIEW) previewModel else highQualityModel
+        val url = "https://api-inference.huggingface.co/models/$model"
         val payload = buildJsonObject {
             put("inputs", prompt)
         }
@@ -70,7 +72,7 @@ class HuggingFaceImageGenerator(
                 when (response.status) {
                     HttpStatusCode.OK -> {
                         val bytes = response.readRawBytes()
-                        val key = "img_${UUID.randomUUID()}"
+                        val key = id ?: "img_${UUID.randomUUID()}"
                         val path = assetCache.put(key, bytes, "png")
 
                         val asset = GeneratedAsset(
@@ -100,6 +102,6 @@ class HuggingFaceImageGenerator(
         }
 
         // Fallback
-        return fallbackGenerator.generateSingle(prompt, seed)
+        return fallbackGenerator.generateSingle(prompt, seed, quality)
     }
 }

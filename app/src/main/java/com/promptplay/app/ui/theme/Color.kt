@@ -3,56 +3,17 @@ package com.promptplay.app.ui.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 
-// Brand Colors
-val Primary = Color(0xFF00B8D4)
-val OnPrimary = Color(0xFF000000)
-val PrimaryContainer = Color(0xFF00363D)
-val OnPrimaryContainer = Color(0xFFE3E3E8) // Not specified, so guessing
+val Void          = Color(0xFF08090D)
+val PanelSurface  = Color(0x0BFFFFFF) // ~4.5% white overlay
+val SurfaceBorder = Color(0x17FFFFFF) // ~9% white
+val AccentCyan    = Color(0xFF4DE8E0)
+val AccentViolet  = Color(0xFF8B6BFF)
+val TextPrimary   = Color(0xFFF2F4F8)
+val TextSecondary = Color(0xFF888EA0)
+val TextTertiary  = Color(0xFF5B5F6C)
+val NavBarBg      = Color(0xB80D0F16) // rgba(13,15,22,0.72)
+val OnAccent      = Color(0xFF06070A) // text/icon color sitting on top of the gradient
 
-val Secondary = Color(0xFFFF6D00)
-val OnSecondary = Color(0xFFFFFFFF)
-val SecondaryContainer = Color(0xFF5A1A00)
-val OnSecondaryContainer = Color(0xFFE3E3E8)
-
-val Background = Color(0xFF0A0A0F)
-val OnBackground = Color(0xFFE3E3E8)
-val Surface = Color(0xFF14141A)
-val OnSurface = Color(0xFFE3E3E8)
-val SurfaceVariant = Color(0xFF1F1F27)
-val OnSurfaceVariant = Color(0xFFE3E3E8)
-
-val Error = Color(0xFFFF1744)
-val OnError = Color(0xFFFFFFFF)
-val ErrorContainer = Color(0xFF93000A)
-val OnErrorContainer = Color(0xFFFFDAD6)
-
-// Light Theme approximate colors (requirements say default to dark theme but provide light theme option)
-val LightPrimary = Color(0xFF00687A)
-val LightOnPrimary = Color(0xFFFFFFFF)
-val LightPrimaryContainer = Color(0xFFABEDFF)
-val LightOnPrimaryContainer = Color(0xFF001F26)
-
-val LightSecondary = Color(0xFFA33900)
-val LightOnSecondary = Color(0xFFFFFFFF)
-val LightSecondaryContainer = Color(0xFFFFDBCF)
-val LightOnSecondaryContainer = Color(0xFF380D00)
-
-val LightBackground = Color(0xFFF8F9FA)
-val LightOnBackground = Color(0xFF1A1C1E)
-val LightSurface = Color(0xFFF8F9FA)
-val LightOnSurface = Color(0xFF1A1C1E)
-val LightSurfaceVariant = Color(0xFFE1E2E4)
-val LightOnSurfaceVariant = Color(0xFF42474E)
-
-val LightError = Color(0xFFBA1A1A)
-val LightOnError = Color(0xFFFFFFFF)
-val LightErrorContainer = Color(0xFFFFDAD6)
-val LightOnErrorContainer = Color(0xFF410002)
-
-// Gradients
 val PrimaryGradient = Brush.linearGradient(
-    colors = listOf(
-        Color(0xFF00B8D4), // Cyan
-        Color(0xFF0050FF)  // Blue
-    )
+    colors = listOf(AccentCyan, AccentViolet)
 )

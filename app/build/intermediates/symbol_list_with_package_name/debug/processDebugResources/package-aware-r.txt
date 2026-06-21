@@ -91,7 +91,9 @@ drawable ic_call_answer_video_low
 drawable ic_call_decline
 drawable ic_call_decline_low
 drawable ic_launcher_background
+drawable ic_launcher_custom
 drawable ic_launcher_foreground
+drawable ic_launcher_foreground_img
 drawable icon_background
 drawable img_empty_state
 drawable img_generating
@@ -108,6 +110,13 @@ drawable notification_template_icon_bg
 drawable notification_template_icon_low_bg
 drawable notification_tile_bg
 drawable notify_panel_notification_icon_bg
+font ibm_plex_mono_medium
+font ibm_plex_mono_regular
+font inter_medium
+font inter_regular
+font inter_semibold
+font space_grotesk_medium
+font space_grotesk_semibold
 id accessibility_action_clickable_span
 id accessibility_custom_action_0
 id accessibility_custom_action_1

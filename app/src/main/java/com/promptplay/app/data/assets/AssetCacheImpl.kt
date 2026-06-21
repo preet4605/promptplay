@@ -23,9 +23,7 @@ class AssetCacheImpl(
     private val mutex = Mutex()
 
     private fun hashKey(key: String): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        val bytes = digest.digest(key.toByteArray())
-        return bytes.joinToString("") { "%02x".format(it) }
+        return key.replace(Regex("[^a-zA-Z0-9_\\-]"), "_")
     }
 
     override suspend fun get(key: String): String? = withContext(Dispatchers.IO) {

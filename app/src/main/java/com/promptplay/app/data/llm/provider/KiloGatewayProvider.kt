@@ -9,7 +9,7 @@ class KiloGatewayProvider(
     engine = engine,
     providerName = "Kilo Gateway",
     providerBaseUrl = "https://api.kilo.ai/api/gateway/v1/chat/completions",
-    defaultModel = "gpt-3.5-turbo:free",
+    defaultModels = listOf("z-ai/glm-5:free", "minimax/minimax-m2.1:free", "kilo/auto-free"),
     requiresKey = false,
     apiKeyProvider = apiKeyProvider
 )

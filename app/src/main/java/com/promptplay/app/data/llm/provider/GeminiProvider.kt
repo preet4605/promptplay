@@ -9,6 +9,7 @@ import com.promptplay.app.domain.api.RateLimitException
 import com.promptplay.app.domain.api.ServerErrorException
 import com.promptplay.app.domain.api.UnauthorizedException
 import com.promptplay.app.domain.api.UnknownLlmException
+import com.promptplay.app.domain.api.ModelNotFoundException
 import com.promptplay.app.domain.model.ChatMessage
 import com.promptplay.app.domain.model.ProviderConfig
 import io.ktor.client.HttpClient
@@ -37,10 +38,13 @@ class GeminiProvider(
         }
     }
 
+    private val defaultModels = listOf("gemini-3.5-flash", "gemini-3.1-flash-image", "gemini-2.5-flash", "gemini-3.1-flash-lite")
+
     override val config: ProviderConfig = ProviderConfig(
         name = "Google (Gemini)",
         baseUrl = "https://generativelanguage.googleapis.com/v1beta/models/",
-        model = "gemini-2.5-flash"
+        model = defaultModels.first(),
+        fallbackModels = defaultModels
     )
 
     override suspend fun chat(messages: List<ChatMessage>): Result<String> {
@@ -94,25 +98,46 @@ class GeminiProvider(
                 systemInstruction = systemInstruction
             )
 
-            val url = "${config.baseUrl}${config.model}:generateContent?key=$apiKey"
+            var lastResult: Result<String>? = null
 
-            val response = httpClient.post(url) {
-                contentType(ContentType.Application.Json)
-                setBody(request)
-            }
+            for (currentModel in defaultModels) {
+                val url = "${config.baseUrl}${currentModel}:generateContent?key=$apiKey"
 
-            when (response.status) {
-                HttpStatusCode.OK -> {
-                    val geminiResponse = response.body<GeminiResponse>()
-                    val content = geminiResponse.candidates?.firstOrNull()?.content?.parts?.firstOrNull()?.text
-                        ?: return Result.failure(UnknownLlmException("Empty response from Gemini"))
-                    Result.success(content)
+                val response = httpClient.post(url) {
+                    contentType(ContentType.Application.Json)
+                    setBody(request)
                 }
-                HttpStatusCode.BadRequest, HttpStatusCode.Unauthorized -> Result.failure(UnauthorizedException())
-                HttpStatusCode.TooManyRequests -> Result.failure(RateLimitException())
-                HttpStatusCode.InternalServerError, HttpStatusCode.ServiceUnavailable, HttpStatusCode.BadGateway, HttpStatusCode.GatewayTimeout -> Result.failure(ServerErrorException())
-                else -> Result.failure(UnknownLlmException("HTTP ${response.status.value}: ${response.status.description}"))
+
+                when (response.status) {
+                    HttpStatusCode.OK -> {
+                        val geminiResponse = response.body<GeminiResponse>()
+                        val content = geminiResponse.candidates?.firstOrNull()?.content?.parts?.firstOrNull()?.text
+                        if (content != null) {
+                            return Result.success(content)
+                        } else {
+                            lastResult = Result.failure(UnknownLlmException("Empty response from Gemini on model $currentModel"))
+                        }
+                    }
+                    HttpStatusCode.BadRequest, HttpStatusCode.Unauthorized -> return Result.failure(UnauthorizedException())
+                    HttpStatusCode.TooManyRequests -> {
+                        lastResult = Result.failure(RateLimitException())
+                        continue
+                    }
+                    HttpStatusCode.NotFound -> {
+                        lastResult = Result.failure(ModelNotFoundException())
+                        continue
+                    }
+                    HttpStatusCode.InternalServerError, HttpStatusCode.ServiceUnavailable, HttpStatusCode.BadGateway, HttpStatusCode.GatewayTimeout -> {
+                        lastResult = Result.failure(ServerErrorException())
+                        continue
+                    }
+                    else -> {
+                        lastResult = Result.failure(UnknownLlmException("HTTP ${response.status.value}: ${response.status.description}"))
+                        continue
+                    }
+                }
             }
+            return lastResult ?: Result.failure(UnknownLlmException("No models available to try"))
         } catch (e: Exception) {
             Result.failure(e)
         }

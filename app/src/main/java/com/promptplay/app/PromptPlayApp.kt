@@ -41,13 +41,19 @@ import com.promptplay.app.navigation.PreviewRoute
 import com.promptplay.app.navigation.EditorRoute
 import com.promptplay.app.navigation.PromptPlayNavigation
 
+import com.promptplay.app.ui.components.FloatingNavBar
+import androidx.compose.ui.Alignment
+
 @Composable
 fun PromptPlayApp() {
     val navController = rememberNavController()
     
     LaunchedEffect(navController) {
         navController.addOnDestinationChangedListener { _, destination, _ ->
-            DebugLogger.log(DebugEvent.RuntimeEvent(message = "Navigated to ${destination.route}"))
+            com.promptplay.app.util.logging.AppLogger.i(
+                com.promptplay.app.util.logging.LogDomain.UI_NAV, 
+                "Navigated to ${destination.route}"
+            )
         }
     }
     
@@ -58,99 +64,73 @@ fun PromptPlayApp() {
     val application = context.applicationContext as? PromptPlayApplication
     val isOnline by (application?.container?.networkMonitor?.isOnline ?: kotlinx.coroutines.flow.MutableStateFlow(true)).collectAsStateWithLifecycle()
 
-    // Requirements: Bottom navigation visible on Home, Library, Create(Prompt), Settings
     val showBottomNav = currentDestination?.hasRoute(HomeRoute::class) == true ||
             currentDestination?.hasRoute(LibraryRoute::class) == true ||
             currentDestination?.hasRoute(PromptRoute::class) == true ||
             currentDestination?.hasRoute(SettingsRoute::class) == true
-            
-    // Also explicitly hiding it on game preview and editor screens as requested
-    // val hideBottomNav = currentDestination?.hasRoute(PreviewRoute::class) == true || currentDestination?.hasRoute(EditorRoute::class) == true
+
+    val selectedTab = when {
+        currentDestination?.hasRoute(HomeRoute::class) == true -> "home"
+        currentDestination?.hasRoute(PromptRoute::class) == true -> "create"
+        currentDestination?.hasRoute(LibraryRoute::class) == true -> "library"
+        currentDestination?.hasRoute(SettingsRoute::class) == true -> "settings"
+        else -> ""
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        containerColor = com.promptplay.app.ui.theme.Void,
         bottomBar = {
             androidx.compose.foundation.layout.Column {
                 AnimatedVisibility(
+                    visible = !isOnline,
+                    enter = expandVertically(),
+                    exit = shrinkVertically()
+                ) {
+                    Text(
+                        text = "You are currently offline.",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.errorContainer)
+                            .padding(8.dp),
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+                
+                AnimatedVisibility(
                     visible = showBottomNav,
-                enter = expandVertically(),
-                exit = shrinkVertically()
-            ) {
-                NavigationBar {
-                    NavigationBarItem(
-                        selected = currentDestination?.hasRoute(HomeRoute::class) == true,
-                        onClick = {
-                            navController.navigate(HomeRoute) {
+                    enter = expandVertically(),
+                    exit = shrinkVertically()
+                ) {
+                    FloatingNavBar(
+                        selected = selectedTab,
+                        onSelect = { key ->
+                            val route = when (key) {
+                                "home" -> HomeRoute
+                                "create" -> PromptRoute
+                                "library" -> LibraryRoute
+                                "settings" -> SettingsRoute
+                                else -> HomeRoute
+                            }
+                            navController.navigate(route) {
                                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                                 launchSingleTop = true
                                 restoreState = true
                             }
                         },
-                        icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
-                        label = { Text("Home") }
-                    )
-                    NavigationBarItem(
-                        selected = currentDestination?.hasRoute(PromptRoute::class) == true,
-                        onClick = {
-                            navController.navigate(PromptRoute) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(Icons.Default.Build, contentDescription = "Create") },
-                        label = { Text("Create") }
-                    )
-                    NavigationBarItem(
-                        selected = currentDestination?.hasRoute(LibraryRoute::class) == true,
-                        onClick = {
-                            navController.navigate(LibraryRoute) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Library") },
-                        label = { Text("Library") }
-                    )
-                    NavigationBarItem(
-                        selected = currentDestination?.hasRoute(SettingsRoute::class) == true,
-                        onClick = {
-                            navController.navigate(SettingsRoute) {
-                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
-                        label = { Text("Settings") }
+                        modifier = Modifier.padding(bottom = 16.dp, start = 16.dp, end = 16.dp)
                     )
                 }
             }
-            AnimatedVisibility(
-                visible = !isOnline,
-                enter = expandVertically(),
-                exit = shrinkVertically()
-            ) {
-                Text(
-                    text = "You are currently offline.",
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.errorContainer)
-                        .padding(8.dp),
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.labelMedium
-                )
-            }
-            }
         }
-    ) { innerPadding ->
-        // When hiding bottom bar, we still want to give full screen to Preview/Editor
-        val modifier = if (showBottomNav) Modifier.padding(innerPadding) else Modifier
+    ) { paddingValues ->
         PromptPlayNavigation(
             navController = navController,
-            modifier = modifier
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
         )
     }
 }

@@ -9,7 +9,7 @@ class GitHubModelsProvider(
     engine = engine,
     providerName = "GitHub Models",
     providerBaseUrl = "https://models.github.ai/inference/chat/completions",
-    defaultModel = "gpt-4o",
+    defaultModels = listOf("gpt-4o", "gpt-4o-mini", "phi-4"),
     requiresKey = true,
     apiKeyProvider = apiKeyProvider
 )

@@ -7,6 +7,7 @@ data class ProviderConfig(
     val name: String,
     val baseUrl: String,
     val model: String,
+    val fallbackModels: List<String> = emptyList(),
     val needsKey: Boolean = true,
     val isImageProvider: Boolean = false,
     val isLlmProvider: Boolean = true,

@@ -18,7 +18,7 @@ class VoyageProvider(
     engine = engine,
     providerName = "Voyage AI",
     providerBaseUrl = "https://api.voyageai.com/v1/embeddings",
-    defaultModel = "voyage-large-2-instruct",
+    defaultModels = listOf("voyage-4-large", "voyage-4", "voyage-4-lite", "voyage-4-nano"),
     requiresKey = true,
     apiKeyProvider = apiKeyProvider
 ) {

@@ -18,7 +18,7 @@ class OllamaCloudProvider(
     engine = engine,
     providerName = "Ollama",
     providerBaseUrl = baseUrl,
-    defaultModel = "llama3",
+    defaultModels = listOf("glm-5.2", "nemotron-3-ultra", "gemma-4:27b", "minimax-m3", "kimi-k2.7-code", "qwen-3.5", "gpt-oss:20b-cloud"),
     requiresKey = false,
     apiKeyProvider = apiKeyProvider
 )

@@ -9,7 +9,7 @@ class AgnesAIProvider(
     engine = engine,
     providerName = "Agnes AI",
     providerBaseUrl = "https://apihub.agnes-ai.com/v1/chat/completions",
-    defaultModel = "agnes-large",
+    defaultModels = listOf("agnes-2.0-flash"),
     requiresKey = true,
     apiKeyProvider = apiKeyProvider
 )

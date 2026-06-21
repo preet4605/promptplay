@@ -44,7 +44,7 @@ class HomeViewModel(
         viewModelScope.launch {
             val result = projectRepository.listProjects()
             val projectItems = if (result.isSuccess) {
-                result.getOrThrow().map { ProjectItem(it.id, it.name, "Offline", "Just now", null) }
+                result.getOrThrow().map { ProjectItem(it.id, it.name, "Offline", "Just now", null) }.take(5) // Just taking 5 recent
             } else {
                 emptyList()
             }
@@ -55,6 +55,13 @@ class HomeViewModel(
                     TemplateItem(it.id, it.title, "Template", null)
                 }
             )
+        }
+    }
+
+    fun deleteProject(projectId: String) {
+        viewModelScope.launch {
+            projectRepository.deleteProject(projectId)
+            loadData()
         }
     }
 }
